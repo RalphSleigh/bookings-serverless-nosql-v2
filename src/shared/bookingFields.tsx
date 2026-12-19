@@ -204,7 +204,7 @@ class PaymentReference extends BookingField {
 
 class WhatsApp extends BookingField {
   name = 'WhatsApp'
-  enabled: (event: TEvent) => boolean = (event) => !event.bigCampMode
+  enabled: (event: TEvent) => boolean = (event) => event.askWhatsAppQuestion
   accessor = (b: TBookingResponse) => ('whatsApp' in b.other ? b.other.whatsApp : 'N/A')
 }
 

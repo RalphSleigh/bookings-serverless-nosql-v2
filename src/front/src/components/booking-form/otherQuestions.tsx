@@ -24,13 +24,13 @@ export function OtherQuestionsForm() {
 
   const event = useEvent()
 
-  if (event.bigCampMode) {
-    return (
-      <Grid>
-        <Grid.Col>
-          <Title size="h4" order={2} mt={16} id="step-other">
-            Other Stuff
-          </Title>
+  return (
+    <Grid>
+      <Grid.Col>
+        <Title size="h4" order={2} mt={16} id="step-other">
+          Other Stuff
+        </Title>
+        {event.bigCampMode && (
           <CustomRadioGroup name="other.shuttle" label="Will you need the shuttle bus to/from the station to camp?">
             <Group mt={8}>
               <Radio disabled={readOnly} value={'yes'} label="Yes " />
@@ -38,43 +38,26 @@ export function OtherQuestionsForm() {
               <Radio disabled={readOnly} value={'no'} label="No" />
             </Group>
           </CustomRadioGroup>
-          <Textarea
-            disabled={readOnly}
-            mt={8}
-            label="Anything else:"
-            {...register('other.anythingElse')}
-            {...e('anythingElse')}
-            autoComplete={`section-anything-else anything-else`}
-            id={`section-anything-else-anything-else`}
-            data-form-type="other"
-          />
-        </Grid.Col>
-      </Grid>
-    )
-  } else {
-    return (
-      <Grid>
-        <Grid.Col>
-          <Title size="h4" order={2} mt={16} id="step-other">
-            Other Stuff
-          </Title>
-          <CustomRadioGroup name="other.whatsApp" label="Do you want to be added to camp Whatsapp group?">
+        )}
+        <Textarea
+          disabled={readOnly}
+          mt={8}
+          label="Anything else:"
+          {...register('other.anythingElse')}
+          {...e('anythingElse')}
+          autoComplete={`section-anything-else anything-else`}
+          id={`section-anything-else-anything-else`}
+          data-form-type="other"
+        />
+        {event.askWhatsAppQuestion && !event.bigCampMode && (
+          <CustomRadioGroup name="other.whatsapp" label="Do you want to be added to the WhatsApp group for updates?">
             <Group mt={8}>
-              <Radio value={'yes'} label="Yes" />
-              <Radio value={'no'} label="No" />
+              <Radio disabled={readOnly} value={'yes'} label="Yes " />
+              <Radio disabled={readOnly} value={'no'} label="No" />
             </Group>
           </CustomRadioGroup>
-          <Textarea
-            mt={8}
-            label="Anything else:"
-            {...register('other.anythingElse')}
-            {...e('anythingElse')}
-            autoComplete={`section-anything-else anything-else`}
-            id={`section-anything-else-anything-else`}
-            data-form-type="other"
-          />
-        </Grid.Col>
-      </Grid>
-    )
-  }
+        )}
+      </Grid.Col>
+    </Grid>
+  )
 }

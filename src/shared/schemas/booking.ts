@@ -68,6 +68,10 @@ const otherSmall = z.object({
   whatsApp: z.enum(['yes', 'no']),
 })
 
+const otherSmallWithoutWhatsApp = z.object({
+  anythingElse: z.string().optional(),
+})
+
 // Main Booking Schema, which is used for validation, depends on the event
 
 export const BookingSchema = (event: TEvent) =>
@@ -79,7 +83,7 @@ export const BookingSchema = (event: TEvent) =>
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,
-    other: event.bigCampMode ? otherBig : otherSmall,
+    other: event.bigCampMode ? otherBig : (event.askWhatsAppQuestion ?  otherSmall : otherSmallWithoutWhatsApp),
     createdAt: z.number().optional(),
     updatedAt: z.number().optional(),
   })
@@ -99,7 +103,7 @@ export const BookingSchemaForType = z.object({
   extraContacts: z.array(extraContact).optional(),
   people: z.array(PersonSchemaForType).min(1),
   camping: campingBig.or(campingSmall),
-  other: otherBig.or(otherSmall),
+  other: otherBig.or(otherSmall).or(otherSmallWithoutWhatsApp),
   createdAt: z.number().optional(),
   updatedAt: z.number().optional(),
 })

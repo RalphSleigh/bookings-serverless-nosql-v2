@@ -356,6 +356,11 @@ export const DBEvent = new Entity(
         type: 'boolean',
         required: true,
       },
+      askWhatsAppQuestion: {
+        type: 'boolean',
+        required: true,
+        default: false,
+      },
       organisations: {
         type: 'boolean',
         required: true,
