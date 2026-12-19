@@ -2,7 +2,8 @@ import dayjs from 'dayjs'
 import { z } from 'zod/v4'
 
 import { KPBasicOptions } from '../kp/kp'
-import { TEvent, TEventBasicKP, TEventFreeChoiceAttendance, TEventLargeKP, TEventOptionsAttendance, TEventWholeAttendance } from './event'
+import { fiftyYearsAllergenKeys, fiftyYearsAllergens, type FiftyYearsAllergen } from '../kp/fiftyYearsAllergens'
+import { TEvent, TEventBasicKP, TEventFiftyYearsKP, TEventFreeChoiceAttendance, TEventLargeKP, TEventOptionsAttendance, TEventWholeAttendance } from './event'
 
 const KPBasic = z.object({ diet: z.enum(KPBasicOptions), details: z.string().optional() })
 const KPLarge = z.object({
@@ -19,10 +20,23 @@ const KPLarge = z.object({
   diabetic: z.boolean().default(false),
   contactMe: z.boolean().default(false),
 })
+const fiftyYearsAllergyShape = Object.fromEntries(fiftyYearsAllergenKeys.map((key) => [key, z.boolean().default(false)])) as Record<FiftyYearsAllergen, z.ZodDefault<z.ZodBoolean>>
+const fiftyYearsAllergies = z.object(fiftyYearsAllergyShape)
+
+const KPFiftyYears = z.object({
+  diet: z.enum(KPBasicOptions),
+  seriousAllergies: fiftyYearsAllergies,
+  seriousAllergiesOther: z.string().optional(),
+  allergies: fiftyYearsAllergies,
+  allergiesOther: z.string().optional(),
+  preferences: z.string().optional(),
+  contactMe: z.boolean().default(false),
+})
 
 export type TPersonBasicKPData = z.infer<typeof KPBasic>
 export type TPersonLargeKPData = z.infer<typeof KPLarge>
-export type TPersonKPData = TPersonBasicKPData | TPersonLargeKPData
+export type TPersonFiftyYearsKPData = z.infer<typeof KPFiftyYears>
+export type TPersonKPData = TPersonBasicKPData | TPersonLargeKPData | TPersonFiftyYearsKPData
 
 const AttendanceWhole = z.object({})
 const AttendanceFreeChoice = z.object({ bitMask: z.number().min(1, { message: 'Please select at least one night' }) })
@@ -62,7 +76,7 @@ export const PersonSchema = (event: TEvent) => {
       cancelled: z.boolean().default(false),
       basic: basic,
       attendance: event.attendance.attendanceStructure === 'whole' ? AttendanceWhole : event.attendance.attendanceStructure === 'freechoice' ? AttendanceFreeChoice : AttendanceOptions,
-      kp: event.kp.kpStructure === 'basic' ? KPBasic : KPLarge,
+      kp: event.kp.kpStructure === 'basic' ? KPBasic : event.kp.kpStructure === 'large' ? KPLarge : KPFiftyYears,
       health: event.bigCampMode ? HealthLarge : HealthSmall,
       consents: event.consents.consentsStructure === 'none' ? ConsentNone : ConsentVCamp,
       firstAid: z.boolean().optional(),
@@ -135,7 +149,7 @@ export const PersonSchemaForType = z.object({
     role: z.enum(['participant', 'volunteer']).optional(),
   }),
   attendance: AttendanceWhole.or(AttendanceFreeChoice).or(AttendanceOptions),
-  kp: KPBasic.or(KPLarge),
+  kp: KPFiftyYears.or(KPBasic).or(KPLarge),
   health: HealthSmall.or(HealthLarge),
   consents: ConsentNone.or(ConsentVCamp),
   firstAid: z.boolean().optional(),
@@ -143,7 +157,7 @@ export const PersonSchemaForType = z.object({
   updatedAt: z.number().optional(),
 })
 
-type MapEventKPToPersonKP<Event extends TEvent> = Event['kp'] extends TEventBasicKP ? TPersonBasicKPData : Event['kp'] extends TEventLargeKP ? TPersonLargeKPData : TPersonKPData
+type MapEventKPToPersonKP<Event extends TEvent> = Event['kp'] extends TEventBasicKP ? TPersonBasicKPData : Event['kp'] extends TEventLargeKP ? TPersonLargeKPData : Event['kp'] extends TEventFiftyYearsKP ? TPersonFiftyYearsKPData : TPersonKPData
 
 type MapEventAttendanceToPersonAttendance<Event extends TEvent> = Event['attendance'] extends TEventWholeAttendance
   ? TPersonWholeAttendance

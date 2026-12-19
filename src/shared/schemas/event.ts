@@ -2,11 +2,13 @@ import { z } from 'zod/v4'
 
 const basicKP = z.object({ kpStructure: z.literal('basic') })
 const largeKP = z.object({ kpStructure: z.literal('large') })
-const kpOptions = z.discriminatedUnion('kpStructure', [basicKP, largeKP])
+const fiftyYearsKP = z.object({ kpStructure: z.literal('fiftyYears') })
+const kpOptions = z.discriminatedUnion('kpStructure', [basicKP, largeKP, fiftyYearsKP])
 
 export type TEventKPUnion = z.infer<typeof kpOptions>
 export type TEventBasicKP = z.infer<typeof basicKP>
 export type TEventLargeKP = z.infer<typeof largeKP>
+export type TEventFiftyYearsKP = z.infer<typeof fiftyYearsKP>
 
 const noneConsents = z.object({ consentsStructure: z.literal('none') })
 const vcampConsents = z.object({ consentsStructure: z.literal('vcamp') })

@@ -3,6 +3,7 @@ import { Entity, Service } from 'electrodb'
 import { v7 as uuidv7 } from 'uuid'
 
 import { KPBasicOptions } from '../shared/kp/kp'
+import { fiftyYearsAllergenKeys, type FiftyYearsAllergen } from '../shared/kp/fiftyYearsAllergens'
 import { am_in_lambda } from './utils'
 
 const dynamodbClientOptions = am_in_lambda() ? { region: 'eu-west-2' } : { region: 'eu-west-2', endpoint: 'http://localhost:8000' }
@@ -307,7 +308,7 @@ export const DBEvent = new Entity(
         type: 'map',
         properties: {
           kpStructure: {
-            type: ['basic', 'large'] as const,
+            type: ['basic', 'large', 'fiftyYears'] as const,
             required: true,
           },
         },
@@ -618,6 +619,12 @@ export const DBBookingHistory = new Entity(
   { client, table },
 )
 
+const fiftyYearsAllergyProperties = Object.fromEntries(fiftyYearsAllergenKeys.map((key) => [key, { type: 'boolean' as const }])) as Record<FiftyYearsAllergen, { readonly type: 'boolean' }>
+const allergyFlagsAttribute = () => ({
+  type: 'map' as const,
+  properties: fiftyYearsAllergyProperties,
+})
+
 const PersonAttributes = {
   personId: {
     type: 'string',
@@ -660,6 +667,10 @@ const PersonAttributes = {
       diet: { type: KPBasicOptions, required: true },
       details: { type: 'string' },
       preferences: { type: 'string' },
+      seriousAllergies: allergyFlagsAttribute(),
+      seriousAllergiesOther: { type: 'string' },
+      allergies: allergyFlagsAttribute(),
+      allergiesOther: { type: 'string' },
       nut: { type: 'boolean' },
       gluten: { type: 'boolean' },
       soya: { type: 'boolean' },
