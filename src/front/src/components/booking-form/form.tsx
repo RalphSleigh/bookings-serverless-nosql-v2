@@ -147,7 +147,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ mode, event, inputData
                   </Alert>
                 )}
                 <BasicFields event={event} />
-                <EmergencyContactSection />
+                <EmergencyContactSection bigCampMode={event.bigCampMode} />
                 {event.bigCampMode && <ExtraContactsForm />}
                 <PeopleForm event={event} userId={inputData.userId} />
                 {event.bigCampMode && <CampingFormSection />}

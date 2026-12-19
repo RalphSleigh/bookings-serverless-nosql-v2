@@ -13,14 +13,14 @@ const basicAll = z.object({
 })
 
 const basicSmall = basicAll.extend({
-  emergencyName: z.string().default(''),
-  emergencyTelephone: z.string().default(''),
+  emergencyName: z.string().nonempty().default(''),
+  emergencyTelephone: z.string().nonempty().default(''),
 })
 
 const basicBigIndividual = basicAll.extend({
   district: z.string().optional(),
-  emergencyName: z.string().default(''),
-  emergencyTelephone: z.string().default(''),
+  emergencyName: z.string().nonempty().default(''),
+  emergencyTelephone: z.string().nonempty().default(''),
 })
 
 const basicBigIndividualWithOrg = basicBigIndividual.extend({

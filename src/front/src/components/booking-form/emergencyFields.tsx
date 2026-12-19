@@ -7,7 +7,7 @@ import { BookingSchemaForType, PartialBookingType } from '../../../../shared/sch
 import { errorProps } from '../../utils'
 import { ReadOnlyContext } from './readOnlyContext'
 
-export const EmergencyContactSection: React.FC = () => {
+export const EmergencyContactSection: React.FC<{ bigCampMode: boolean }> = ({ bigCampMode }) => {
   const { register, formState } = useFormContext<z.infer<typeof BookingSchemaForType>>()
   const bookingType = useWatch<PartialBookingType, 'basic.type'>({ name: 'basic.type' })
   const readOnly = useContext(ReadOnlyContext)
@@ -15,7 +15,7 @@ export const EmergencyContactSection: React.FC = () => {
   const { errors } = formState
   const e = errorProps(errors)
 
-  if (bookingType !== 'individual') {
+  if (bigCampMode && bookingType !== 'individual') {
     return null
   }
 
