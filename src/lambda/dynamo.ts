@@ -345,8 +345,9 @@ export const DBEvent = new Entity(
         },
       },
       healthStructure: {
-        type: ['medical', 'medicalAccessibility'] as const,
+        type: ['medical', 'medicalAccessibility', 'medicalFiftyYears'] as const,
         required: true,
+        default: 'medical',
       },
       emailSubjectTag: {
         type: 'string',
@@ -698,6 +699,11 @@ const PersonAttributes = {
       medical: { type: 'string' },
       accessibility: { type: 'string' },
       contactMe: { type: 'boolean' },
+      medicalConditions: { type: 'string' },
+      medications: { type: 'string' },
+      gpSurgeryName: { type: 'string' },
+      gpAddress: { type: 'string' },
+      gpPhoneNumber: { type: 'string' },
     },
   },
   consents: {

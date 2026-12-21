@@ -30,7 +30,7 @@ export type TEventWholeAttendance = z.infer<typeof wholeAttendance>
 export type TEventFreeChoiceAttendance = z.infer<typeof freeChoiceAttendance>
 export type TEventOptionsAttendance = z.infer<typeof optionsAttendance>
 
-const healthStructure = z.enum(['medical', 'medicalAccessibility'])
+const healthStructure = z.enum(['medical', 'medicalAccessibility', 'medicalFiftyYears'])
 export type TEventHealthStructure = z.infer<typeof healthStructure>
 
 const ealingFee = z.object({
@@ -103,7 +103,7 @@ export const EventSchema = z.object({
   kp: kpOptions,
   consents: consentsOptions,
   attendance: attendanceOptions,
-  healthStructure: healthStructure,
+  healthStructure: healthStructure.default('medical'),
   emailSubjectTag: z.string().nonempty(),
   replyTo: z.string().nonempty(),
   bigCampMode: z.boolean().default(false),

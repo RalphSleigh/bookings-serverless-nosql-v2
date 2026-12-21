@@ -50,6 +50,15 @@ export type TPersonAttendance = TPersonWholeAttendance | TPersonFreeChoiceAttend
 
 const HealthSmall = z.object({ medical: z.string().optional() })
 const HealthLarge = z.object({ medical: z.string().optional(), accessibility: z.string().optional(), contactMe: z.boolean().default(false) })
+const HealthFiftyYears = z.object({
+  accessibility: z.string().optional(),
+  contactMe: z.boolean().optional(),
+  medicalConditions: z.string().optional(),
+  medications: z.string().optional(),
+  gpSurgeryName: z.string().optional(),
+  gpAddress: z.string().optional(),
+  gpPhoneNumber: z.string().optional(),
+})
 
 const ConsentNone = z.undefined()
 const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']) })
@@ -79,7 +88,7 @@ export const PersonSchema = (event: TEvent) => {
       basic: basic,
       attendance: event.attendance.attendanceStructure === 'whole' ? AttendanceWhole : event.attendance.attendanceStructure === 'freechoice' ? AttendanceFreeChoice : AttendanceOptions,
       kp: event.kp.kpStructure === 'basic' ? KPBasic : event.kp.kpStructure === 'large' ? KPLarge : KPFiftyYears,
-      health: getHealthStructureType(event) === 'medicalAccessibility' ? HealthLarge : HealthSmall,
+      health: getHealthStructureType(event) === 'medicalAccessibility' ? HealthLarge : getHealthStructureType(event) === 'medicalFiftyYears' ? HealthFiftyYears : HealthSmall,
       consents: event.consents.consentsStructure === 'none' ? ConsentNone : event.consents.consentsStructure === 'photo' ? ConsentPhoto : ConsentVCamp,
       firstAid: z.boolean().optional(),
       createdAt: z.number().optional(),
@@ -152,7 +161,7 @@ export const PersonSchemaForType = z.object({
   }),
   attendance: AttendanceWhole.or(AttendanceFreeChoice).or(AttendanceOptions),
   kp: KPFiftyYears.or(KPBasic).or(KPLarge),
-  health: HealthSmall.or(HealthLarge),
+  health: HealthSmall.or(HealthLarge).or(HealthFiftyYears),
   consents: ConsentNone.or(ConsentVCamp).or(ConsentPhoto),
   firstAid: z.boolean().optional(),
   createdAt: z.number().optional(),
