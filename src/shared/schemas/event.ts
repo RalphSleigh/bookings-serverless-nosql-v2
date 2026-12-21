@@ -11,11 +11,13 @@ export type TEventLargeKP = z.infer<typeof largeKP>
 export type TEventFiftyYearsKP = z.infer<typeof fiftyYearsKP>
 
 const noneConsents = z.object({ consentsStructure: z.literal('none') })
+const photoConsents = z.object({ consentsStructure: z.literal('photo') })
 const vcampConsents = z.object({ consentsStructure: z.literal('vcamp') })
-const consentsOptions = z.discriminatedUnion('consentsStructure', [noneConsents, vcampConsents])
+const consentsOptions = z.discriminatedUnion('consentsStructure', [noneConsents, photoConsents, vcampConsents])
 
 export type TEventConsentsUnion = z.infer<typeof consentsOptions>
 export type TEventNoneConsents = z.infer<typeof noneConsents>
+export type TEventPhotoConsents = z.infer<typeof photoConsents>
 export type TEventVCampConsents = z.infer<typeof vcampConsents>
 
 const wholeAttendance = z.object({ attendanceStructure: z.literal('whole') })

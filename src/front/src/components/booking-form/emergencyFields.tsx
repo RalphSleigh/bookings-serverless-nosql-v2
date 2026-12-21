@@ -24,8 +24,17 @@ export const EmergencyContactSection: React.FC<{ bigCampMode: boolean }> = ({ bi
       <Title size="h4" order={2} mt={16}>
         Emergency Contact
       </Title>
-      <Text>Please supply the name and phone number of an emergency contact.</Text>
+      <Text>Please supply the name, relationship, and phone number of an emergency contact.</Text>
       <TextInput disabled={readOnly} autoComplete="emergency name" id="emergencyname" data-form-type="name" required label="Name" {...register('basic.emergencyName')} {...e('basic.emergencyName')} />
+      <TextInput
+        disabled={readOnly}
+        id="emergencyrelationship"
+        data-form-type="other"
+        required
+        label="Relationship to you"
+        {...register('basic.emergencyRelationship')}
+        {...e('basic.emergencyRelationship')}
+      />
       <TextInput
         disabled={readOnly}
         autoComplete="emergency tel"

@@ -51,7 +51,8 @@ const HealthSmall = z.object({ medical: z.string().optional() })
 const HealthLarge = z.object({ medical: z.string().optional(), accessibility: z.string().optional(), contactMe: z.boolean().default(false) })
 
 const ConsentNone = z.undefined()
-const ConsentVCamp = z.object({ photo: z.enum(['Yes', 'No']), rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
+const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']) })
+const ConsentVCamp = ConsentPhoto.extend({ rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
 
 export const PersonSchema = (event: TEvent) => {
   const startDate = dayjs(event.startDate)
@@ -78,7 +79,7 @@ export const PersonSchema = (event: TEvent) => {
       attendance: event.attendance.attendanceStructure === 'whole' ? AttendanceWhole : event.attendance.attendanceStructure === 'freechoice' ? AttendanceFreeChoice : AttendanceOptions,
       kp: event.kp.kpStructure === 'basic' ? KPBasic : event.kp.kpStructure === 'large' ? KPLarge : KPFiftyYears,
       health: event.bigCampMode ? HealthLarge : HealthSmall,
-      consents: event.consents.consentsStructure === 'none' ? ConsentNone : ConsentVCamp,
+      consents: event.consents.consentsStructure === 'none' ? ConsentNone : event.consents.consentsStructure === 'photo' ? ConsentPhoto : ConsentVCamp,
       firstAid: z.boolean().optional(),
       createdAt: z.number().optional(),
       updatedAt: z.number().optional(),
@@ -86,7 +87,7 @@ export const PersonSchema = (event: TEvent) => {
     .refine(
       (data) => {
         const dob = dayjs(data.basic.dob)
-        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && !data.consents.rse)
+        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!data.consents || !('rse' in data.consents) || !data.consents.rse))
       },
       {
         path: ['consents', 'rse'],
@@ -110,7 +111,7 @@ export const PersonSchemaForClient = (event: TEvent) => {
     .refine(
       (data) => {
         const dob = dayjs(data.basic.dob)
-        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && !data.consents.rse)
+        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!data.consents || !('rse' in data.consents) || !data.consents.rse))
       },
       {
         path: ['consents', 'rse'],
@@ -151,7 +152,7 @@ export const PersonSchemaForType = z.object({
   attendance: AttendanceWhole.or(AttendanceFreeChoice).or(AttendanceOptions),
   kp: KPFiftyYears.or(KPBasic).or(KPLarge),
   health: HealthSmall.or(HealthLarge),
-  consents: ConsentNone.or(ConsentVCamp),
+  consents: ConsentNone.or(ConsentVCamp).or(ConsentPhoto),
   firstAid: z.boolean().optional(),
   createdAt: z.number().optional(),
   updatedAt: z.number().optional(),

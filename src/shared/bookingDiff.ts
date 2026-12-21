@@ -29,6 +29,7 @@ export const generateDiscordDiff: (oldBooking: TBooking, newBooking: TBooking) =
     firstAid: 'First Aid',
     emergencyName: 'Emergency Contact Name',
     emergencyTelephone: 'Emergency Contact Telephone',
+    emergencyRelationship: 'Emergency Contact Relationship',
   }
 
   const updateString = (updateItem: IChange, stack: IChange[]) => {

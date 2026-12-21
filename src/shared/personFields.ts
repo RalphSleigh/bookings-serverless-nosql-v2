@@ -196,7 +196,7 @@ const consentMap = (value: string | undefined): string => {
 }
 
 class PhotoConsent extends PersonField {
-  enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
+  enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp' || event.consents.consentsStructure === 'photo'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'Photo Consent'
   accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.photo) : '')
@@ -206,14 +206,14 @@ class ActivityConsent extends PersonField {
   enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'Activity Consent'
-  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.activities) : '')
+  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p && p.consents && 'activities' in p.consents ? consentMap(p.consents.activities) : '')
 }
 
 class RSEConsent extends PersonField {
   enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'RSE Consent'
-  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.rse) : '')
+  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p && p.consents && 'rse' in p.consents ? consentMap(p.consents.rse) : '')
 }
 
 class FirstAid extends PersonField {

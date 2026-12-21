@@ -317,7 +317,7 @@ export const DBEvent = new Entity(
         type: 'map',
         properties: {
           consentsStructure: {
-            type: ['none', 'vcamp'] as const,
+            type: ['none', 'photo', 'vcamp'] as const,
             required: true,
           },
         },
@@ -448,6 +448,7 @@ const BookingAttributes = {
       },
       emergencyName: { type: 'string' },
       emergencyTelephone: { type: 'string' },
+      emergencyRelationship: { type: 'string' },
     },
   },
   extraContacts: {
