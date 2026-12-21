@@ -344,6 +344,10 @@ export const DBEvent = new Entity(
           },
         },
       },
+      healthStructure: {
+        type: ['medical', 'medicalAccessibility'] as const,
+        required: true,
+      },
       emailSubjectTag: {
         type: 'string',
         required: true,

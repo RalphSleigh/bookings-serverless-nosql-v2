@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import { z } from 'zod/v4'
 
+import { getHealthStructureType } from '../health/healthStructure'
 import { KPBasicOptions } from '../kp/kp'
 import { fiftyYearsAllergenKeys, fiftyYearsAllergens, type FiftyYearsAllergen } from '../kp/fiftyYearsAllergens'
 import { TEvent, TEventBasicKP, TEventFiftyYearsKP, TEventFreeChoiceAttendance, TEventLargeKP, TEventOptionsAttendance, TEventWholeAttendance } from './event'
@@ -78,7 +79,7 @@ export const PersonSchema = (event: TEvent) => {
       basic: basic,
       attendance: event.attendance.attendanceStructure === 'whole' ? AttendanceWhole : event.attendance.attendanceStructure === 'freechoice' ? AttendanceFreeChoice : AttendanceOptions,
       kp: event.kp.kpStructure === 'basic' ? KPBasic : event.kp.kpStructure === 'large' ? KPLarge : KPFiftyYears,
-      health: event.bigCampMode ? HealthLarge : HealthSmall,
+      health: getHealthStructureType(event) === 'medicalAccessibility' ? HealthLarge : HealthSmall,
       consents: event.consents.consentsStructure === 'none' ? ConsentNone : event.consents.consentsStructure === 'photo' ? ConsentPhoto : ConsentVCamp,
       firstAid: z.boolean().optional(),
       createdAt: z.number().optional(),

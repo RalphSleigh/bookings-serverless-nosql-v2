@@ -8,6 +8,7 @@ import { z } from 'zod/v4'
 
 import { getAttendanceType } from '../../../../shared/attendance/attendance.js'
 import { getConsentsType } from '../../../../shared/consents/consents.js'
+import { getHealthType } from '../../../../shared/health/health.js'
 import { getKPType } from '../../../../shared/kp/kp.js'
 import { BookingSchemaForType, PartialBookingType, TBooking } from '../../../../shared/schemas/booking.js'
 import { TEvent } from '../../../../shared/schemas/event.js'
@@ -151,7 +152,7 @@ const ExpandedPersonForm = ({ event, index, remove, setCollapsed }: { event: TEv
 
   const attendance = getAttendanceType(event)
   const kp = getKPType(event)
-  const HealthElement = event.bigCampMode ? HealthLargeElement : HealthSmallElement
+  const HealthElement = getHealthType(event).PersonFormSection
   const consent = getConsentsType(event)
 
   return (
@@ -194,74 +195,6 @@ const ExpandedPersonForm = ({ event, index, remove, setCollapsed }: { event: TEv
         </Grid.Col>
       </Grid>
     </Paper>
-  )
-}
-
-const HealthSmallElement: React.FC<{ index: number }> = ({ index }) => {
-  const { register, formState } = useFormContext<z.infer<typeof BookingSchemaForType>>()
-  const { errors } = formState
-  const e = errorProps(errors)
-
-  return (
-    <Grid.Col span={12}>
-      <Textarea
-        autoComplete={`section-person-${index} health-medical`}
-        id={`person-health-medical-${index}`}
-        data-form-type="other"
-        label="Details of relevant medical conditions, medication taken or addtional needs"
-        {...register(`people.${index}.health.medical` as const)}
-        {...e(`people.${index}.health.medical`)}
-        autosize
-        minRows={2}
-      />
-    </Grid.Col>
-  )
-}
-
-const HealthLargeElement: React.FC<{ index: number }> = ({ index }) => {
-  const readOnly = useContext(ReadOnlyContext)
-  const { register, formState } = useFormContext<z.infer<typeof BookingSchemaForType>>()
-  const { errors } = formState
-  const e = errorProps(errors)
-
-  return (
-    <Grid.Col span={12}>
-      <Divider my="xs" label="Medical & Accessbility" labelPosition="center" />
-      <Textarea
-        disabled={readOnly}
-        autoComplete={`section-person-${index} health-medical`}
-        id={`person-health-medical-${index}`}
-        data-form-type="other"
-        label="Details of relevant medical conditions, medication taken or addtional needs"
-        {...register(`people.${index}.health.medical` as const)}
-        {...e(`people.${index}.health.medical`)}
-        autosize
-        minRows={2}
-      />
-      <Text size="sm" mt={16}>
-        Please provide us with details of any accessibility requirements, this may include mobility issues, a requirement for power or other access requirements.
-      </Text>
-      <Textarea
-        disabled={readOnly}
-        mt={16}
-        autoComplete={`section-person-${index} health-accessibility`}
-        id={`person-health-accessibility-${index}`}
-        data-form-type="other"
-        label="Accessibility requirements"
-        {...register(`people.${index}.health.accessibility` as const)}
-        {...e(`people.${index}.health.accessibility`)}
-        autosize
-        minRows={2}
-      />
-      <CustomCheckbox
-        disabled={readOnly}
-        mt={16}
-        label="I would like to talk to the accessibility team about my accessibility requirements"
-        id={`person-health-contactme-${index}`}
-        name={`people.${index}.health.contactMe`}
-        m={4}
-      />
-    </Grid.Col>
   )
 }
 
