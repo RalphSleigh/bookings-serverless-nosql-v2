@@ -10,6 +10,7 @@ const basicAll = z.object({
   name: z.string().nonempty(),
   email: z.email(),
   telephone: z.string().nonempty(),
+  feeBand: z.enum(['0', '1', '2', '3']).optional(),
 })
 
 const basicSmall = basicAll.extend({
@@ -81,7 +82,10 @@ export const BookingSchema = (event: TEvent) =>
     userId: z.uuidv7(),
     eventId: z.uuidv7(),
     cancelled: z.boolean().default(false),
-    basic: event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall,
+    basic: (event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall).refine(
+      (basic) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined,
+      { path: ['feeBand'], error: 'Please select a fee band' },
+    ),
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,

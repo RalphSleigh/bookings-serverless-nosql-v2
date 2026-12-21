@@ -74,8 +74,12 @@ const ealing2026Options = z.object({
 
 const freeFee = z.object({ feeStructure: z.literal('free') })
 const vcampFee = z.object({ feeStructure: z.literal('vcamp'), participant: z.object({ a: z.number(), b: z.number() }), volunteer: z.object({ a: z.number(), b: z.number() }) })
+const fiftyYearsFee = z.object({
+  feeStructure: z.literal('fiftyYears'),
+  bands: z.array(z.object({ name: z.string().nonempty(), a: z.number(), b: z.number() })).length(4),
+})
 
-const feeOptions = z.discriminatedUnion('feeStructure', [freeFee, ealingFee, ealingFees2026, ealing2026Options, vcampFee])
+const feeOptions = z.discriminatedUnion('feeStructure', [freeFee, ealingFee, ealingFees2026, ealing2026Options, vcampFee, fiftyYearsFee])
 
 export type TEventFeesUnion = z.infer<typeof feeOptions>
 export type TEventEalingFees = z.infer<typeof ealingFee>
@@ -83,6 +87,7 @@ export type TEventEalingFees2026 = z.infer<typeof ealingFees2026>
 export type TEventEalingFees2026Options = z.infer<typeof ealing2026Options>
 export type TEventFreeFees = z.infer<typeof freeFee>
 export type TEventVCampFees = z.infer<typeof vcampFee>
+export type TEventFiftyYearsFees = z.infer<typeof fiftyYearsFee>
 
 const customQuestion = z.object({
   questionType: z.enum(['yesnochoice', 'text', 'longtext']),

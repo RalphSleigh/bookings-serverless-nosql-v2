@@ -195,10 +195,19 @@ class Updated extends BookingField {
 
 class PaymentReference extends BookingField {
   name = 'Payment Reference'
-  enabled: (event: TEvent) => boolean = (event) => event.fee.feeStructure === 'vcamp'
+  enabled: (event: TEvent) => boolean = (event) => event.fee.feeStructure === 'vcamp' || event.fee.feeStructure === 'fiftyYears'
   accessor = (b: TBookingResponse) => {
     const fees = getFeeType(this.event)
     return fees.getPaymentReference(b)
+  }
+}
+
+class FeeBand extends BookingField {
+  name = 'Fee Band'
+  enabled = (event: TEvent) => event.fee.feeStructure === 'fiftyYears'
+  accessor = (booking: TBookingResponse) => {
+    if (this.event.fee.feeStructure !== 'fiftyYears' || booking.basic.feeBand === undefined) return ''
+    return this.event.fee.bands[Number(booking.basic.feeBand)]?.name || ''
   }
 }
 
@@ -222,6 +231,7 @@ export const bookingFields: (event: TEvent, villages?: TVillages) => BookingFiel
     new CampsWith(event),
     new Equipment(event),
     new AccessibilityRequirements(event),
+    new FeeBand(event),
     new PaymentReference(event),
     new WhatsApp(event),
     new EditLink(event),

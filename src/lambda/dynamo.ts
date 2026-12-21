@@ -1,7 +1,6 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { Entity, Service } from 'electrodb'
 import { v7 as uuidv7 } from 'uuid'
-
 import { KPBasicOptions } from '../shared/kp/kp'
 import { fiftyYearsAllergenKeys, type FiftyYearsAllergen } from '../shared/kp/fiftyYearsAllergens'
 import { am_in_lambda } from './utils'
@@ -190,8 +189,19 @@ export const DBEvent = new Entity(
         required: true,
         properties: {
           feeStructure: {
-            type: ['free', 'ealing', 'ealing2026', 'vcamp', 'ealing2026options'] as const,
+            type: ['free', 'ealing', 'ealing2026', 'vcamp', 'ealing2026options', 'fiftyYears'] as const,
             required: true,
+          },
+          bands: {
+            type: 'list',
+            items: {
+              type: 'map',
+              properties: {
+                name: { type: 'string', required: true },
+                a: { type: 'number', required: true },
+                b: { type: 'number', required: true },
+              },
+            },
           },
           ealingData: {
             type: 'map',
@@ -454,6 +464,7 @@ const BookingAttributes = {
       emergencyName: { type: 'string' },
       emergencyTelephone: { type: 'string' },
       emergencyRelationship: { type: 'string' },
+      feeBand: { type: 'string' },
     },
   },
   extraContacts: {

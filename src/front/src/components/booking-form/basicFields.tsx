@@ -100,7 +100,7 @@ export const BasicFieldsBig: React.FC<BasicBookingFieldsProps> = ({ event }) => 
             >
               <Radio value="group" style={{ float: 'right' }} disabled={readOnly} />
               <Text size="lg">Group Booking</Text>
-              <Text> If you are booking for a Woodcraft Folk District, Group, or other large booking, please select this option.</Text>
+              <Text>If you are booking for a Woodcraft Folk District, Group, or other large booking, please select this option.</Text>
             </Paper>
           </Grid.Col>
           <Grid.Col span={6}>

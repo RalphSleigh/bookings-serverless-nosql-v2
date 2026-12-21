@@ -52,7 +52,7 @@ const HealthSmall = z.object({ medical: z.string().optional() })
 const HealthLarge = z.object({ medical: z.string().optional(), accessibility: z.string().optional(), contactMe: z.boolean().default(false) })
 const HealthFiftyYears = z.object({
   accessibility: z.string().optional(),
-  contactMe: z.boolean().optional(),
+  contactMe: z.boolean().default(false),
   medicalConditions: z.string().optional(),
   medications: z.string().optional(),
   gpSurgeryName: z.string().optional(),
