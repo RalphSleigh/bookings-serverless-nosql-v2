@@ -1,4 +1,4 @@
-import { Grid, Paper, Radio, Table, Text, TextInput, Title } from '@mantine/core'
+import { Button, Grid, Group, Paper, Radio, Table, Text, TextInput, Title } from '@mantine/core'
 import React, { useContext } from 'react'
 import { useController, useFormContext, useWatch } from 'react-hook-form'
 
@@ -7,7 +7,7 @@ import classes from '../../front/src/css/typeChooser.module.css'
 import type { TBookingResponse } from '../../lambda/endpoints/event/manage/getEventBookings'
 import { AttendanceStructureValues, getAttendanceType } from '../attendance/attendance'
 import { bitCount32, FreeChoiceAttendance } from '../attendance/freechoice'
-import { PartialBookingType, TBookingForType } from '../schemas/booking'
+import { PartialBookingType, TBooking, TBookingForType } from '../schemas/booking'
 import { TEvent, TEventFiftyYearsFees, TEventFreeChoiceAttendance } from '../schemas/event'
 import { TFee } from '../schemas/fees'
 import { currency } from '../util'
@@ -161,7 +161,9 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
               <Grid.Col key={i} span={{ base: 12, sm: 6, md: 3 }}>
                 <Paper component="label" {...paperProps(String(i))(feeBand)}>
                   <Radio value={String(i)} ref={i === 0 ? field.ref : undefined} disabled={readOnly} style={{ float: 'right' }} />
-                  <Text size="lg" mt={0}>{band.name}</Text>
+                  <Text size="lg" mt={0}>
+                    {band.name}
+                  </Text>
                   <Text>
                     {currency(band.a)} + {currency(band.b)} per night
                   </Text>
@@ -184,6 +186,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
       <Text>
         Please use the reference <b>{this.getPaymentReference(booking)}</b> when making a bank transfer.
       </Text>
+      <this.StripeElement event={event} booking={booking as TBooking<TEvent<any, any, any, TEventFiftyYearsFees>>} fees={fees} />
     </>
   )
 
@@ -237,5 +240,24 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
 
   getPaymentReference(booking: TBookingResponse): string {
     return `50Y-${booking.userId.split('-')[4].slice(0, 6).toUpperCase()}`
+  }
+
+  StripeElement: React.FC<{ event: TEvent<any, any, any, TEventFiftyYearsFees>; booking: TBooking<TEvent<any, any, any, TEventFiftyYearsFees>>; fees: TFee[] }> = ({ event, booking, fees }) => {
+    if (booking.people.length > 3) return null
+    const outstanding =
+      this.getFeeLines(event, booking).reduce((sum, line) => sum + line.amount, 0) +
+      fees.filter((f) => f.type === 'adjustment').reduce((sum, f) => sum + f.amount, 0) -
+      fees.filter((f) => f.type === 'payment').reduce((sum, f) => sum + f.amount, 0)
+
+    if (outstanding <= 0) return null
+
+    return (
+      <Group>
+        <Text style={{ flex: 1 }}>As you are booking three or fewer people you can pay by card now:</Text>
+        <Button variant="gradient" gradient={{ from: 'cyan', to: 'green', deg: 110 }} onClick={() => (window.location.href = `/api/event/${event.eventId}/booking/redirectToStripe`)}>
+          Pay by card
+        </Button>
+      </Group>
+    )
   }
 }
