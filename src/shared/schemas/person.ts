@@ -63,8 +63,7 @@ const ConsentNone = z.undefined()
 const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']) })
 const ConsentVCamp = ConsentPhoto.extend({ rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
 
-export const PersonSchema = (event: TEvent) => {
-  const startDate = dayjs(event.startDate)
+const PersonSchemaNoRefinements = (event: TEvent) => {
   let basic = event.allParticipantEmails
     ? z.object({
         name: z.string().nonempty(),
@@ -93,7 +92,11 @@ export const PersonSchema = (event: TEvent) => {
       createdAt: z.number().optional(),
       updatedAt: z.number().optional(),
     })
-    .refine(
+}
+
+export const PersonSchema = (event: TEvent) => {
+  const startDate = dayjs(event.startDate)
+  return PersonSchemaNoRefinements(event).refine(
       (data) => {
         const dob = dayjs(data.basic.dob)
         return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!data.consents || !('rse' in data.consents) || !data.consents.rse))
@@ -115,7 +118,7 @@ export const PersonSchema = (event: TEvent) => {
 
 export const PersonSchemaForClient = (event: TEvent) => {
   const startDate = dayjs(event.startDate)
-  return PersonSchema(event)
+  return PersonSchemaNoRefinements(event)
     .omit({ personId: true })
     .refine(
       (data) => {
