@@ -145,7 +145,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
         </Table>
         {total !== paid && (
           <Text fw={700}>
-            {total > paid ? 'Outstanding balance' : 'Overpaid balance'}: {currency(total - paid)}
+            {total > paid ? `Outstanding balance: ${currency(total - paid)}` : `Thanks you are all paid up!`}
           </Text>
         )}
       </>
