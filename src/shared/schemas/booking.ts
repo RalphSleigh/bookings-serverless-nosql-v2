@@ -57,7 +57,7 @@ const campingBig = z.object({
   accessibility: z.string().optional(),
 })
 
-const campingSmall = z.undefined()
+const campingSmall = z.undefined().optional()
 
 // Other Stuff
 
