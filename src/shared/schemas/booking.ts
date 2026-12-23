@@ -77,27 +77,29 @@ const otherSmallWithoutWhatsApp = z.object({
 
 // Main Booking Schema, which is used for validation, depends on the event
 
-export const BookingSchema = (event: TEvent) =>
+const BaseBookingSchema = (event: TEvent) =>
   z.object({
     userId: z.uuidv7(),
     eventId: z.uuidv7(),
     cancelled: z.boolean().default(false),
-    basic: (event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall),
+    basic: event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall,
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,
-    other: event.bigCampMode ? otherBig : (event.askWhatsAppQuestion ?  otherSmall : otherSmallWithoutWhatsApp),
+    other: event.bigCampMode ? otherBig : event.askWhatsAppQuestion ? otherSmall : otherSmallWithoutWhatsApp,
     createdAt: z.number().optional(),
     updatedAt: z.number().optional(),
-  }).refine(
-      ({basic}) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined,
-      { path: ['feeBand'], error: 'Please select a fee band' },
-    )
+  })
+
+export const BookingSchema = (event: TEvent) =>
+  BaseBookingSchema(event).refine(({ basic }) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined, { path: ['feeBand'], error: 'Please select a fee band' })
 
 export const BookingSchemaForClient = (event: TEvent) =>
-  BookingSchema(event).extend({
-    people: z.array(PersonSchemaForClient(event)).min(1),
-  })
+  BaseBookingSchema(event)
+    .extend({
+      people: z.array(PersonSchemaForClient(event)).min(1),
+    })
+    .refine(({ basic }) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined, { path: ['feeBand'], error: 'Please select a fee band' })
 
 //Schemas used for types, these don't depend on the event, but are used for type checking:
 
