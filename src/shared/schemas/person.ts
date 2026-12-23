@@ -55,9 +55,9 @@ const HealthFiftyYears = z.object({
   contactMe: z.boolean().default(false),
   medicalConditions: z.string().optional(),
   medications: z.string().optional(),
-  gpSurgeryName: z.string().optional(),
-  gpAddress: z.string().optional(),
-  gpPhoneNumber: z.string().optional(),
+  gpSurgeryName: z.string().nonempty(),
+  gpAddress: z.string().nonempty(),
+  gpPhoneNumber: z.string().nonempty(),
 })
 
 const ConsentNone = z.undefined()

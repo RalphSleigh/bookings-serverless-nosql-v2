@@ -69,6 +69,7 @@ export class MedicalFiftyYearsHealth implements HealthStructure {
           id={`person-health-gp-surgery-name-${index}`}
           {...register(`people.${index}.health.gpSurgeryName` as const)}
           {...e(`people.${index}.health.gpSurgeryName`)}
+          required
         />
         <Textarea
           disabled={readOnly}
@@ -80,6 +81,7 @@ export class MedicalFiftyYearsHealth implements HealthStructure {
           {...e(`people.${index}.health.gpAddress`)}
           autosize
           minRows={2}
+          required
         />
         <TextInput
           disabled={readOnly}
@@ -89,6 +91,7 @@ export class MedicalFiftyYearsHealth implements HealthStructure {
           id={`person-health-gp-phone-${index}`}
           {...register(`people.${index}.health.gpPhoneNumber` as const)}
           {...e(`people.${index}.health.gpPhoneNumber`)}
+          required
         />
       </Grid.Col>
     )
