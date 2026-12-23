@@ -1,5 +1,5 @@
 import { Button, Grid, Group, Paper, Radio, Table, Text, TextInput, Title } from '@mantine/core'
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import { useController, useFormContext, useWatch } from 'react-hook-form'
 
 import { ReadOnlyContext } from '../../front/src/components/booking-form/readOnlyContext'
@@ -8,10 +8,11 @@ import type { TBookingResponse } from '../../lambda/endpoints/event/manage/getEv
 import { AttendanceStructureValues, getAttendanceType } from '../attendance/attendance'
 import { bitCount32, FreeChoiceAttendance } from '../attendance/freechoice'
 import { PartialBookingType, TBooking, TBookingForType } from '../schemas/booking'
-import { TEvent, TEventFiftyYearsFees, TEventFreeChoiceAttendance } from '../schemas/event'
+import { TEvent, TEventFiftyYearsFees, TEventFreeChoiceAttendance, TEventOptionsAttendance } from '../schemas/event'
 import { TFee } from '../schemas/fees'
 import { currency } from '../util'
-import { FeeStructure, GetFeeLineFunction } from './feeStructure'
+import { BookingFormDisplayElement, FeeStructure, GetFeeLineFunction } from './feeStructure'
+import { WatchDebounce } from '../../front/src/utils'
 
 type FiftyYearsEvent = TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>
 
@@ -45,6 +46,29 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
     )
   }
 
+  getFeeLinesForBand: (event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>, booking: TBooking<FiftyYearsEvent>, inputBand?: string) => ReturnType<GetFeeLineFunction<TEventFiftyYearsFees>> = (event, booking, inputBand) => {
+    const attendance = getAttendanceType(event) as FreeChoiceAttendance
+    const selectedBand = inputBand ? inputBand : booking.basic?.feeBand
+
+    if (!selectedBand || !['0', '1', '2', '3'].includes(selectedBand)) return []
+    const band = event.fee.bands[Number(selectedBand)]
+    if (!band) return []
+    const nights = attendance.getNightsFromEvent(event)
+    const counts = nights.map(() => 0)
+    booking.people?.forEach((person) => {
+      if (!person || person.cancelled || !person.attendance || !('bitMask' in person.attendance)) return
+      const count = bitCount32(person.attendance.bitMask || 0)
+      if (count > 0 && count <= counts.length) counts[count - 1]++
+    })
+    return counts.flatMap((count, i) => {
+      if (!count) return []
+      const price = band.a + band.b * (i + 1)
+      return [
+        { label: `${band.name}: ${count} ${count === 1 ? 'person' : 'people'} for ${i + 1} ${i === 0 ? 'night' : 'nights'} at ${currency(price)}${count > 1 ? ' each' : ''}`, amount: count * price },
+      ]
+    })
+  }
+ 
   getFeeLines: GetFeeLineFunction<TEventFiftyYearsFees> = (event, booking) => {
     const attendance = getAttendanceType(event) as FreeChoiceAttendance
 
@@ -120,7 +144,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
           </Table.Tbody>
         </Table>
         {total !== paid && (
-          <Text fw={700} c={total > paid ? 'red' : 'green'}>
+          <Text fw={700}>
             {total > paid ? 'Outstanding balance' : 'Overpaid balance'}: {currency(total - paid)}
           </Text>
         )}
@@ -128,12 +152,24 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
     )
   }
 
-  BookingFormDisplayElement: FeeStructure<TEventFiftyYearsFees>['BookingFormDisplayElement'] = ({ event, user, fees }) => {
+  BookingFormDisplayElement: BookingFormDisplayElement<TEventFiftyYearsFees> = ({ event, fees }) => {
+    const [people, setPeople] = useState<PartialBookingType['people']>([])
+    return (
+      <>
+        <WatchDebounce value={people} set={setPeople} name="people" duration={500} />
+        <this.BookingFormDisplayElementContents event={event} people={people} fees={fees} />
+      </>
+    )
+  }
+
+BookingFormDisplayElementContents: React.FC<{ people: PartialBookingType['people']; event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>; fees: TFee[] }> = ({
+      people,
+      event,
+      fees,
+    }) => {
     const readOnly = useContext(ReadOnlyContext)
-    const people = useWatch<TBookingForType, 'people'>({ name: 'people' })
     const { field, fieldState } = useController<TBookingForType, 'basic.feeBand'>({ name: 'basic.feeBand' })
     const feeBand = field.value
-    const userId = useWatch<TBookingForType, 'userId'>({ name: 'userId' }) || user.userId
 
     const paperProps = (field: string) => (value: string | undefined) => {
       const props = { withBorder: true, p: 'md', style: { height: '100%', cursor: 'pointer' } }
@@ -165,7 +201,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
                     {band.name}
                   </Text>
                   <Text>
-                    {currency(band.a)} + {currency(band.b)} per night
+                   {currency(this.getFeeLinesForBand(event, { basic: { feeBand }, people } as TBooking<TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>>, `${i}`).reduce((sum, line) => sum + line.amount, 0))}
                   </Text>
                 </Paper>
               </Grid.Col>
@@ -173,19 +209,13 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
           </Grid>
         </Radio.Group>
         <this.FeeTable event={event} booking={{ basic: { feeBand }, people }} fees={fees} />
-        <Text>
-          Please use the reference <b>{this.getPaymentReference({ userId } as TBookingResponse)}</b> when making a bank transfer.
-        </Text>
       </>
     )
-  }
+    }
 
   EventListDisplayElement: FeeStructure<TEventFiftyYearsFees>['EventListDisplayElement'] = ({ event, booking, fees }) => (
     <>
       <this.FeeTable event={event} booking={booking} fees={fees} />
-      <Text>
-        Please use the reference <b>{this.getPaymentReference(booking)}</b> when making a bank transfer.
-      </Text>
       <this.StripeElement event={event} booking={booking as TBooking<TEvent<any, any, any, TEventFiftyYearsFees>>} fees={fees} />
     </>
   )
@@ -231,9 +261,6 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
         <p>
           <b>Balance: {currency(total - paid)}</b>
         </p>
-        <p>
-          Please use the reference <b>{this.getPaymentReference(booking)}</b> when making a bank transfer.
-        </p>
       </>
     )
   }
@@ -253,7 +280,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
 
     return (
       <Group>
-        <Text style={{ flex: 1 }}>As you are booking three or fewer people you can pay by card now:</Text>
+        <Text style={{ flex: 1 }}></Text>
         <Button variant="gradient" gradient={{ from: 'cyan', to: 'green', deg: 110 }} onClick={() => (window.location.href = `/api/event/${event.eventId}/booking/redirectToStripe`)}>
           Pay by card
         </Button>
