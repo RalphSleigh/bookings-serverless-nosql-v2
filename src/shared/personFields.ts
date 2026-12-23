@@ -5,7 +5,6 @@ import { MRT_ColumnDef } from 'mantine-react-table'
 
 import { TPersonResponse } from '../lambda/endpoints/event/manage/getEventBookings'
 import { getAttendanceType } from './attendance/attendance'
-import { getHealthStructureType } from './health/healthStructure'
 import { getKPType } from './kp/kp'
 import { TBooking } from './schemas/booking'
 import { TEvent } from './schemas/event'
@@ -136,21 +135,21 @@ class Medical extends PersonField {
 class Accessibility extends PersonField {
   name = 'Accessibility'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'accessibility' in p.health ? (p.health?.accessibility ?? '') : '')
 }
 
 class AccessibilityContactMe extends PersonField {
   name = 'Accessibility Contact Me'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'contactMe' in p.health ? (p.health?.contactMe ? '✅' : '') : '')
 }
 
 class Medications extends PersonField {
   name = 'Medications Taken'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'medications' in p.health ? p.health.medications || '' : '')
 }
 
@@ -163,21 +162,21 @@ class Medications extends PersonField {
 class GPSurgeryName extends PersonField {
   name = 'GP Surgery Name'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpSurgeryName' in p.health ? p.health.gpSurgeryName || '' : '')
 }
 
 class GPAddress extends PersonField {
   name = 'GP Address'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpAddress' in p.health ? p.health.gpAddress || '' : '')
 }
 
 class GPPhoneNumber extends PersonField {
   name = 'GP Phone Number'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(getHealthStructureType(event))
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpPhoneNumber' in p.health ? p.health.gpPhoneNumber || '' : '')
 }
 

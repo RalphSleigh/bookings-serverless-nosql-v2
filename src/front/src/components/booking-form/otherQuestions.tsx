@@ -50,7 +50,7 @@ export function OtherQuestionsForm() {
           data-form-type="other"
         />
         {event.askWhatsAppQuestion && !event.bigCampMode && (
-          <CustomRadioGroup name="other.whatsapp" label="Do you want to be added to the WhatsApp group for updates?">
+          <CustomRadioGroup name="other.whatsApp" label="Do you want to be added to the WhatsApp group for updates?">
             <Group mt={8}>
               <Radio disabled={readOnly} value={'yes'} label="Yes " />
               <Radio disabled={readOnly} value={'no'} label="No" />

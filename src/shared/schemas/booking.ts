@@ -21,9 +21,9 @@ const basicSmall = basicAll.extend({
 
 const basicBigIndividual = basicAll.extend({
   district: z.string().optional(),
-  emergencyName: z.string().nonempty().default(''),
-  emergencyTelephone: z.string().nonempty().default(''),
-  emergencyRelationship: z.string().nonempty().default(''),
+  emergencyName: z.string().nonempty(),
+  emergencyTelephone: z.string().nonempty(),
+  emergencyRelationship: z.string().nonempty(),
 })
 
 const basicBigIndividualWithOrg = basicBigIndividual.extend({
