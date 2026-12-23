@@ -4,6 +4,7 @@ import { useController, useFormContext, useWatch } from 'react-hook-form'
 
 import { ReadOnlyContext } from '../../front/src/components/booking-form/readOnlyContext'
 import classes from '../../front/src/css/typeChooser.module.css'
+import { WatchDebounce } from '../../front/src/utils'
 import type { TBookingResponse } from '../../lambda/endpoints/event/manage/getEventBookings'
 import { AttendanceStructureValues, getAttendanceType } from '../attendance/attendance'
 import { bitCount32, FreeChoiceAttendance } from '../attendance/freechoice'
@@ -12,7 +13,6 @@ import { TEvent, TEventFiftyYearsFees, TEventFreeChoiceAttendance, TEventOptions
 import { TFee } from '../schemas/fees'
 import { currency } from '../util'
 import { BookingFormDisplayElement, FeeStructure, GetFeeLineFunction } from './feeStructure'
-import { WatchDebounce } from '../../front/src/utils'
 
 type FiftyYearsEvent = TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>
 
@@ -46,7 +46,11 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
     )
   }
 
-  getFeeLinesForBand: (event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>, booking: TBooking<FiftyYearsEvent>, inputBand?: string) => ReturnType<GetFeeLineFunction<TEventFiftyYearsFees>> = (event, booking, inputBand) => {
+  getFeeLinesForBand: (
+    event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>,
+    booking: TBooking<FiftyYearsEvent>,
+    inputBand?: string,
+  ) => ReturnType<GetFeeLineFunction<TEventFiftyYearsFees>> = (event, booking, inputBand) => {
     const attendance = getAttendanceType(event) as FreeChoiceAttendance
     const selectedBand = inputBand ? inputBand : booking.basic?.feeBand
 
@@ -68,7 +72,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
       ]
     })
   }
- 
+
   getFeeLines: GetFeeLineFunction<TEventFiftyYearsFees> = (event, booking) => {
     const attendance = getAttendanceType(event) as FreeChoiceAttendance
 
@@ -143,11 +147,7 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
             </Table.Tr>
           </Table.Tbody>
         </Table>
-        {total !== paid && (
-          <Text fw={700}>
-            {total > paid ? `Outstanding balance: ${currency(total - paid)}` : `Thanks you are all paid up!`}
-          </Text>
-        )}
+        <Text fw={700}>{total > paid ? `Outstanding balance: ${currency(total - paid)}` : `Thanks you are all paid up!`}</Text>
       </>
     )
   }
@@ -162,11 +162,11 @@ export class FiftyYearsFees implements FeeStructure<TEventFiftyYearsFees> {
     )
   }
 
-BookingFormDisplayElementContents: React.FC<{ people: PartialBookingType['people']; event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>; fees: TFee[] }> = ({
-      people,
-      event,
-      fees,
-    }) => {
+  BookingFormDisplayElementContents: React.FC<{ people: PartialBookingType['people']; event: TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>; fees: TFee[] }> = ({
+    people,
+    event,
+    fees,
+  }) => {
     const readOnly = useContext(ReadOnlyContext)
     const { field, fieldState } = useController<TBookingForType, 'basic.feeBand'>({ name: 'basic.feeBand' })
     const feeBand = field.value
@@ -201,7 +201,12 @@ BookingFormDisplayElementContents: React.FC<{ people: PartialBookingType['people
                     {band.name}
                   </Text>
                   <Text>
-                   {currency(this.getFeeLinesForBand(event, { basic: { feeBand }, people } as TBooking<TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>>, `${i}`).reduce((sum, line) => sum + line.amount, 0))}
+                    {currency(
+                      this.getFeeLinesForBand(event, { basic: { feeBand }, people } as TBooking<TEvent<any, any, TEventFreeChoiceAttendance, TEventFiftyYearsFees>>, `${i}`).reduce(
+                        (sum, line) => sum + line.amount,
+                        0,
+                      ),
+                    )}
                   </Text>
                 </Paper>
               </Grid.Col>
@@ -211,7 +216,7 @@ BookingFormDisplayElementContents: React.FC<{ people: PartialBookingType['people
         <this.FeeTable event={event} booking={{ basic: { feeBand }, people }} fees={fees} />
       </>
     )
-    }
+  }
 
   EventListDisplayElement: FeeStructure<TEventFiftyYearsFees>['EventListDisplayElement'] = ({ event, booking, fees }) => (
     <>
