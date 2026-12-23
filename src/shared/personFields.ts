@@ -129,19 +129,55 @@ class Role extends PersonField {
 class Medical extends PersonField {
   name = 'Medical'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p ? p.health?.medical || '' : '')
+  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p ? ('medical' in p.health && p.health.medical) || ('medicalConditions' in p.health ? p.health.medicalConditions : '') || '' : '')
 }
 
 class Accessibility extends PersonField {
   name = 'Accessibility'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'accessibility' in p.health ? (p.health?.accessibility ?? '') : '')
 }
 
 class AccessibilityContactMe extends PersonField {
   name = 'Accessibility Contact Me'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalAccessibility', 'medicalFiftyYears'].includes(event.healthStructure)
   accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'contactMe' in p.health ? (p.health?.contactMe ? '✅' : '') : '')
+}
+
+class Medications extends PersonField {
+  name = 'Medications Taken'
+  roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
+  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'medications' in p.health ? p.health.medications || '' : '')
+}
+
+/*
+    new GPSurgeryName(event),
+    new GPAddress(event),
+    new GPPhoneNumber(event),
+*/
+
+class GPSurgeryName extends PersonField {
+  name = 'GP Surgery Name'
+  roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
+  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpSurgeryName' in p.health ? p.health.gpSurgeryName || '' : '')
+}
+
+class GPAddress extends PersonField {
+  name = 'GP Address'
+  roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
+  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpAddress' in p.health ? p.health.gpAddress || '' : '')
+}
+
+class GPPhoneNumber extends PersonField {
+  name = 'GP Phone Number'
+  roles: TRole['role'][] = ['owner', 'manager', 'viewer']
+  enabled = (event: TEvent) => ['medicalFiftyYears'].includes(event.healthStructure)
+  accessor = ({ p }: { p: TPersonResponse }) => ('health' in p && 'gpPhoneNumber' in p.health ? p.health.gpPhoneNumber || '' : '')
 }
 
 class Created extends PersonField {
@@ -190,13 +226,13 @@ class Village extends PersonField {
 }
 
 const consentMap = (value: string | undefined): string => {
-  if(value === 'Yes') return '✅'
-  if(value === 'No') return '❌'
+  if (value === 'Yes') return '✅'
+  if (value === 'No') return '❌'
   return ''
 }
 
 class PhotoConsent extends PersonField {
-  enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
+  enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp' || event.consents.consentsStructure === 'photo'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'Photo Consent'
   accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.photo) : '')
@@ -206,21 +242,21 @@ class ActivityConsent extends PersonField {
   enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'Activity Consent'
-  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.activities) : '')
+  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p && p.consents && 'activities' in p.consents ? consentMap(p.consents.activities) : '')
 }
 
 class RSEConsent extends PersonField {
   enabled: (event: TEvent) => boolean = (event) => event.consents.consentsStructure === 'vcamp'
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
   name = 'RSE Consent'
-  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p ? consentMap(p.consents?.rse) : '')
+  accessor = ({ p }: { p: TPersonResponse }) => ('consents' in p && p.consents && 'rse' in p.consents ? consentMap(p.consents.rse) : '')
 }
 
 class FirstAid extends PersonField {
   name = 'First Aid'
   enabled: (event: TEvent) => boolean = (event) => event.bigCampMode
   roles: TRole['role'][] = ['owner', 'manager', 'viewer']
-  accessor = ({ p }: { p: TPersonResponse }) => p.firstAid ? '✅' : ''
+  accessor = ({ p }: { p: TPersonResponse }) => (p.firstAid ? '✅' : '')
 }
 
 export class Current extends PersonField {
@@ -245,6 +281,10 @@ export const personFields = <E extends TEvent>(event: E, villages?: TVillages): 
     new Medical(event),
     new Accessibility(event),
     new AccessibilityContactMe(event),
+    new Medications(event),
+    new GPSurgeryName(event),
+    new GPAddress(event),
+    new GPPhoneNumber(event),
     ...attendance.PersonFields(event),
     new PhotoConsent(event),
     new ActivityConsent(event),

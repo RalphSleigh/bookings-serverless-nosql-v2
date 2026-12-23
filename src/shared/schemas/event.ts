@@ -2,18 +2,22 @@ import { z } from 'zod/v4'
 
 const basicKP = z.object({ kpStructure: z.literal('basic') })
 const largeKP = z.object({ kpStructure: z.literal('large') })
-const kpOptions = z.discriminatedUnion('kpStructure', [basicKP, largeKP])
+const fiftyYearsKP = z.object({ kpStructure: z.literal('fiftyYears') })
+const kpOptions = z.discriminatedUnion('kpStructure', [basicKP, largeKP, fiftyYearsKP])
 
 export type TEventKPUnion = z.infer<typeof kpOptions>
 export type TEventBasicKP = z.infer<typeof basicKP>
 export type TEventLargeKP = z.infer<typeof largeKP>
+export type TEventFiftyYearsKP = z.infer<typeof fiftyYearsKP>
 
 const noneConsents = z.object({ consentsStructure: z.literal('none') })
+const photoConsents = z.object({ consentsStructure: z.literal('photo') })
 const vcampConsents = z.object({ consentsStructure: z.literal('vcamp') })
-const consentsOptions = z.discriminatedUnion('consentsStructure', [noneConsents, vcampConsents])
+const consentsOptions = z.discriminatedUnion('consentsStructure', [noneConsents, photoConsents, vcampConsents])
 
 export type TEventConsentsUnion = z.infer<typeof consentsOptions>
 export type TEventNoneConsents = z.infer<typeof noneConsents>
+export type TEventPhotoConsents = z.infer<typeof photoConsents>
 export type TEventVCampConsents = z.infer<typeof vcampConsents>
 
 const wholeAttendance = z.object({ attendanceStructure: z.literal('whole') })
@@ -25,6 +29,9 @@ export type TEventAttendanceUnion = z.infer<typeof attendanceOptions>
 export type TEventWholeAttendance = z.infer<typeof wholeAttendance>
 export type TEventFreeChoiceAttendance = z.infer<typeof freeChoiceAttendance>
 export type TEventOptionsAttendance = z.infer<typeof optionsAttendance>
+
+const healthStructure = z.enum(['medical', 'medicalAccessibility', 'medicalFiftyYears'])
+export type TEventHealthStructure = z.infer<typeof healthStructure>
 
 const ealingFee = z.object({
   feeStructure: z.literal('ealing'),
@@ -67,8 +74,12 @@ const ealing2026Options = z.object({
 
 const freeFee = z.object({ feeStructure: z.literal('free') })
 const vcampFee = z.object({ feeStructure: z.literal('vcamp'), participant: z.object({ a: z.number(), b: z.number() }), volunteer: z.object({ a: z.number(), b: z.number() }) })
+const fiftyYearsFee = z.object({
+  feeStructure: z.literal('fiftyYears'),
+  bands: z.array(z.object({ name: z.string().nonempty(), a: z.number(), b: z.number() })).length(4),
+})
 
-const feeOptions = z.discriminatedUnion('feeStructure', [freeFee, ealingFee, ealingFees2026, ealing2026Options, vcampFee])
+const feeOptions = z.discriminatedUnion('feeStructure', [freeFee, ealingFee, ealingFees2026, ealing2026Options, vcampFee, fiftyYearsFee])
 
 export type TEventFeesUnion = z.infer<typeof feeOptions>
 export type TEventEalingFees = z.infer<typeof ealingFee>
@@ -76,6 +87,7 @@ export type TEventEalingFees2026 = z.infer<typeof ealingFees2026>
 export type TEventEalingFees2026Options = z.infer<typeof ealing2026Options>
 export type TEventFreeFees = z.infer<typeof freeFee>
 export type TEventVCampFees = z.infer<typeof vcampFee>
+export type TEventFiftyYearsFees = z.infer<typeof fiftyYearsFee>
 
 const customQuestion = z.object({
   questionType: z.enum(['yesnochoice', 'text', 'longtext']),
@@ -96,9 +108,11 @@ export const EventSchema = z.object({
   kp: kpOptions,
   consents: consentsOptions,
   attendance: attendanceOptions,
+  healthStructure: healthStructure.default('medical'),
   emailSubjectTag: z.string().nonempty(),
   replyTo: z.string().nonempty(),
   bigCampMode: z.boolean().default(false),
+  requireWoodcraftMfaForRoles: z.boolean().default(false),
   organisations: z.boolean().default(false),
   applicationsRequired: z.boolean().default(false),
   allParticipantEmails: z.boolean().default(false),
@@ -106,6 +120,7 @@ export const EventSchema = z.object({
   customQuestions: z.array(customQuestion),
   emailTemplates: z.enum(['default', 'vcamp']).default('default'),
   dobInput: z.enum(['date', 'dropdown']).default('date'),
+  askWhatsAppQuestion: z.boolean().default(false),
 })
 
 export const EventSchemaWhenCreating = EventSchema.partial({ eventId: true })

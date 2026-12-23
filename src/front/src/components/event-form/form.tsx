@@ -11,6 +11,7 @@ import { z } from 'zod/v4'
 import { AttendanceOptions, maybeGetAttendanceType } from '../../../../shared/attendance/attendance.js'
 import { ConsentsOptions } from '../../../../shared/consents/consents.js'
 import { getFeeTypesForEvent, maybeGetFeeType } from '../../../../shared/fees/fees.js'
+import { HealthOptions } from '../../../../shared/health/health.js'
 import { KPOptions } from '../../../../shared/kp/kp.js'
 import { EventSchemaWhenCreating, TEventWhenCreating } from '../../../../shared/schemas/event.js'
 import { deleteEventMuation } from '../../mutations/deleteEvent.js'
@@ -92,6 +93,15 @@ export function EventForm({ inputData, mode, mutation }: { inputData: DefaultVal
             <TextInput label="Email Subject Tag" {...register('emailSubjectTag')} mt={16} />
             <TextInput label="Reply-to" {...register('replyTo')} mt={16} />
             <CustomSwitch label="Big Camp Mode" name="bigCampMode" control={control} mt={16} />
+            <CustomSwitch
+              label="Require a Woodcraft account with MFA for management roles"
+              description="Applies to all event roles except amend; accounts must also be in an allowed organisational unit."
+              name="requireWoodcraftMfaForRoles"
+              control={control}
+              mt={16}
+            />
+            <CustomSelect label="Medical & Accessibility Fields" name="healthStructure" control={control} data={HealthOptions} mt={16} />
+            <CustomSwitch label="Ask WhatsApp question" name="askWhatsAppQuestion" control={control} mt={16} />
             <CustomSwitch label="Organisations" name="organisations" control={control} mt={16} />
             <CustomSwitch label="Applications required?" name="applicationsRequired" control={control} mt={16} />
             <CustomSwitch label="All participant emails" name="allParticipantEmails" control={control} mt={16} />

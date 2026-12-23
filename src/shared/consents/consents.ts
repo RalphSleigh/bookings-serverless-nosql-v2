@@ -1,5 +1,6 @@
 import { EventSchema, TEvent, TEventConsentsUnion } from '../schemas/event'
 import { NoneConsents } from './none'
+import { PhotoConsents } from './photo'
 import { VCampConsents } from './vcamp'
 
 export type ConsentsTypes = TEvent['consents']['consentsStructure']
@@ -14,7 +15,7 @@ export interface ConsentStructure<C extends TEventConsentsUnion = TEventConsents
 
 export const ConsentsOptions = EventSchema.shape.consents.options.map((option) => option.shape.consentsStructure.value)
 
-const ConsentTypes: ConsentStructure[] = [new NoneConsents() as ConsentStructure, new VCampConsents() as ConsentStructure]
+const ConsentTypes: ConsentStructure[] = [new NoneConsents() as ConsentStructure, new PhotoConsents() as ConsentStructure, new VCampConsents() as ConsentStructure]
 
 export const maybeGetConsentsType = (consentsStructure: ConsentsTypes | undefined): ConsentStructure | undefined => {
   if (!consentsStructure) return undefined

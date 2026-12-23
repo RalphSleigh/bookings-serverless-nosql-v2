@@ -576,8 +576,8 @@ const getPersonFromRow = (
 
   const consent = row[index('RSE Consent (12 - 17 only)')]
 
-  if (consent === 'Yes' || consent === 'No') {
-    result.consents!.rse = consent
+  if ((consent === 'Yes' || consent === 'No') && result.consents && 'activities' in result.consents) {
+    result.consents.rse = consent
   }
 
   const attendance = getAttendanceType(event) as FreeChoiceAttendance

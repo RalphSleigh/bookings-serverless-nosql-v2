@@ -10,6 +10,7 @@ import { TPerson, TPersonAttendance, TPersonKPData } from '../schemas/person'
 import dayjs from 'dayjs'
 import { ReadOnlyContext } from '../../front/src/components/booking-form/readOnlyContext'
 import { useContext } from 'react'
+import { PhotoConsentQuestion } from './photo'
 
 
 export class VCampConsents implements ConsentStructure<TEventVCampConsents> {
@@ -31,17 +32,7 @@ export class VCampConsents implements ConsentStructure<TEventVCampConsents> {
     return (
       <>
         <Divider my="xs" label="Consents" labelPosition="center" />
-        <CustomRadioGroup<TBooking<TEvent<any, TEventVCampConsents>>>
-          mt={16}
-          name={`people.${index}.consents.photo`}
-          required
-        >
-          <Group mt={8}>
-            <Input.Label required><b>Image Consent:</b> I have permission for photos and recordings of this individual to be taken at the event and used by Woodcraft Folk. IFM and other external bodies for publications, social media and during the event on site.</Input.Label>
-            <Radio disabled={readOnly} value={'Yes'} label="Yes" />
-            <Radio disabled={readOnly} value={'No'} label="No" />
-          </Group>
-        </CustomRadioGroup>
+        <PhotoConsentQuestion index={index} />
         <CustomRadioGroup<TBooking<TEvent<any, TEventVCampConsents>>>
           name={`people.${index}.consents.activities`}
           mt={16}

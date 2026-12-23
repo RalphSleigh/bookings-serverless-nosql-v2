@@ -170,7 +170,19 @@ const PersonDetails = ({ event, person, booking }: { event: TEvent; person: TPer
       {'kp' in person && <kp.PersonCardSection person={person} />}
       <attendance.PersonCardElement event={event} person={person} />
       {'health' in person && 'accessibility' in person.health && <Text>{person.health.accessibility}</Text>}
-      {'health' in person && <Text>{person.health.medical}</Text>}
+      {'health' in person && 'medical' in person.health && <Text>{person.health.medical}</Text>}
+      {'health' in person && event.healthStructure === 'medicalFiftyYears' && (
+        <>
+          <Text fw={700} mt="sm">50 Years Camp Medical Information</Text>
+          {'accessibility' in person.health && person.health.accessibility && <Text><b>Accessibility requirements:</b> {person.health.accessibility}</Text>}
+          {'contactMe' in person.health && person.health.contactMe && <Text><b>Accessibility team contact:</b> Yes</Text>}
+          {'medicalConditions' in person.health && person.health.medicalConditions && <Text><b>Medical Conditions:</b> {person.health.medicalConditions}</Text>}
+          {'medications' in person.health && person.health.medications && <Text><b>Medications Taken:</b> {person.health.medications}</Text>}
+          {'gpSurgeryName' in person.health && person.health.gpSurgeryName && <Text><b>GP Surgery Name:</b> {person.health.gpSurgeryName}</Text>}
+          {'gpAddress' in person.health && person.health.gpAddress && <Text><b>GP Address:</b> {person.health.gpAddress}</Text>}
+          {'gpPhoneNumber' in person.health && person.health.gpPhoneNumber && <Text><b>GP Phone Number:</b> {person.health.gpPhoneNumber}</Text>}
+        </>
+      )}
     </>
   )
 }

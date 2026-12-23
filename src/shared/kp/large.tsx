@@ -15,6 +15,7 @@ import { TEvent, TEventFreeChoiceAttendance, TEventLargeKP } from '../schemas/ev
 import { TRole } from '../schemas/role'
 import { ageGroupFromPerson } from '../woodcraft'
 import { KPBasicOptions, KPPersonCardSection, KPStructure, ManageKPPageList } from './kp'
+import { TPerson } from '../schemas/person'
 
 export class LargeKP implements KPStructure<TEventLargeKP> {
   typeName: 'large' = 'large'
@@ -105,7 +106,7 @@ export class LargeKP implements KPStructure<TEventLargeKP> {
   }
 
   ManageKPPageList: ManageKPPageList<TEventLargeKP> = ({ event, campers }) => {
-    const interestingCampers = campers.filter((c) => c.kp.details && c.kp.details !== '')
+    const interestingCampers = (campers as TPerson<TEvent<TEventLargeKP>>[]).filter((c) => c.kp.details && c.kp.details !== '')
 
     const ageFn = ageGroupFromPerson(event)
     const attendance = getAttendanceType(event)

@@ -10,17 +10,20 @@ const basicAll = z.object({
   name: z.string().nonempty(),
   email: z.email(),
   telephone: z.string().nonempty(),
+  feeBand: z.enum(['0', '1', '2', '3']).optional(),
 })
 
 const basicSmall = basicAll.extend({
-  emergencyName: z.string().default(''),
-  emergencyTelephone: z.string().default(''),
+  emergencyName: z.string().nonempty().default(''),
+  emergencyTelephone: z.string().nonempty().default(''),
+  emergencyRelationship: z.string().nonempty().default(''),
 })
 
 const basicBigIndividual = basicAll.extend({
   district: z.string().optional(),
-  emergencyName: z.string().default(''),
-  emergencyTelephone: z.string().default(''),
+  emergencyName: z.string().nonempty().default(''),
+  emergencyTelephone: z.string().nonempty().default(''),
+  emergencyRelationship: z.string().nonempty().default(''),
 })
 
 const basicBigIndividualWithOrg = basicBigIndividual.extend({
@@ -68,6 +71,10 @@ const otherSmall = z.object({
   whatsApp: z.enum(['yes', 'no']),
 })
 
+const otherSmallWithoutWhatsApp = z.object({
+  anythingElse: z.string().optional(),
+})
+
 // Main Booking Schema, which is used for validation, depends on the event
 
 export const BookingSchema = (event: TEvent) =>
@@ -75,14 +82,17 @@ export const BookingSchema = (event: TEvent) =>
     userId: z.uuidv7(),
     eventId: z.uuidv7(),
     cancelled: z.boolean().default(false),
-    basic: event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall,
+    basic: (event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall),
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,
-    other: event.bigCampMode ? otherBig : otherSmall,
+    other: event.bigCampMode ? otherBig : (event.askWhatsAppQuestion ?  otherSmall : otherSmallWithoutWhatsApp),
     createdAt: z.number().optional(),
     updatedAt: z.number().optional(),
-  })
+  }).refine(
+      ({basic}) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined,
+      { path: ['feeBand'], error: 'Please select a fee band' },
+    )
 
 export const BookingSchemaForClient = (event: TEvent) =>
   BookingSchema(event).extend({
@@ -99,7 +109,7 @@ export const BookingSchemaForType = z.object({
   extraContacts: z.array(extraContact).optional(),
   people: z.array(PersonSchemaForType).min(1),
   camping: campingBig.or(campingSmall),
-  other: otherBig.or(otherSmall),
+  other: otherBig.or(otherSmall).or(otherSmallWithoutWhatsApp),
   createdAt: z.number().optional(),
   updatedAt: z.number().optional(),
 })

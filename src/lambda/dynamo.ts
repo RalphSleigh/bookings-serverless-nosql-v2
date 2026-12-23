@@ -1,8 +1,8 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
 import { Entity, Service } from 'electrodb'
 import { v7 as uuidv7 } from 'uuid'
-
 import { KPBasicOptions } from '../shared/kp/kp'
+import { fiftyYearsAllergenKeys, type FiftyYearsAllergen } from '../shared/kp/fiftyYearsAllergens'
 import { am_in_lambda } from './utils'
 
 const dynamodbClientOptions = am_in_lambda() ? { region: 'eu-west-2' } : { region: 'eu-west-2', endpoint: 'http://localhost:8000' }
@@ -189,8 +189,19 @@ export const DBEvent = new Entity(
         required: true,
         properties: {
           feeStructure: {
-            type: ['free', 'ealing', 'ealing2026', 'vcamp', 'ealing2026options'] as const,
+            type: ['free', 'ealing', 'ealing2026', 'vcamp', 'ealing2026options', 'fiftyYears'] as const,
             required: true,
+          },
+          bands: {
+            type: 'list',
+            items: {
+              type: 'map',
+              properties: {
+                name: { type: 'string', required: true },
+                a: { type: 'number', required: true },
+                b: { type: 'number', required: true },
+              },
+            },
           },
           ealingData: {
             type: 'map',
@@ -307,7 +318,7 @@ export const DBEvent = new Entity(
         type: 'map',
         properties: {
           kpStructure: {
-            type: ['basic', 'large'] as const,
+            type: ['basic', 'large', 'fiftyYears'] as const,
             required: true,
           },
         },
@@ -316,7 +327,7 @@ export const DBEvent = new Entity(
         type: 'map',
         properties: {
           consentsStructure: {
-            type: ['none', 'vcamp'] as const,
+            type: ['none', 'photo', 'vcamp'] as const,
             required: true,
           },
         },
@@ -343,6 +354,11 @@ export const DBEvent = new Entity(
           },
         },
       },
+      healthStructure: {
+        type: ['medical', 'medicalAccessibility', 'medicalFiftyYears'] as const,
+        required: true,
+        default: 'medical',
+      },
       emailSubjectTag: {
         type: 'string',
         required: true,
@@ -354,6 +370,16 @@ export const DBEvent = new Entity(
       bigCampMode: {
         type: 'boolean',
         required: true,
+      },
+      requireWoodcraftMfaForRoles: {
+        type: 'boolean',
+        required: true,
+        default: false,
+      },
+      askWhatsAppQuestion: {
+        type: 'boolean',
+        required: true,
+        default: false,
       },
       organisations: {
         type: 'boolean',
@@ -442,6 +468,8 @@ const BookingAttributes = {
       },
       emergencyName: { type: 'string' },
       emergencyTelephone: { type: 'string' },
+      emergencyRelationship: { type: 'string' },
+      feeBand: { type: 'string' },
     },
   },
   extraContacts: {
@@ -618,6 +646,12 @@ export const DBBookingHistory = new Entity(
   { client, table },
 )
 
+const fiftyYearsAllergyProperties = Object.fromEntries(fiftyYearsAllergenKeys.map((key) => [key, { type: 'boolean' as const }])) as Record<FiftyYearsAllergen, { readonly type: 'boolean' }>
+const allergyFlagsAttribute = () => ({
+  type: 'map' as const,
+  properties: fiftyYearsAllergyProperties,
+})
+
 const PersonAttributes = {
   personId: {
     type: 'string',
@@ -660,6 +694,10 @@ const PersonAttributes = {
       diet: { type: KPBasicOptions, required: true },
       details: { type: 'string' },
       preferences: { type: 'string' },
+      seriousAllergies: allergyFlagsAttribute(),
+      seriousAllergiesOther: { type: 'string' },
+      allergies: allergyFlagsAttribute(),
+      allergiesOther: { type: 'string' },
       nut: { type: 'boolean' },
       gluten: { type: 'boolean' },
       soya: { type: 'boolean' },
@@ -677,6 +715,11 @@ const PersonAttributes = {
       medical: { type: 'string' },
       accessibility: { type: 'string' },
       contactMe: { type: 'boolean' },
+      medicalConditions: { type: 'string' },
+      medications: { type: 'string' },
+      gpSurgeryName: { type: 'string' },
+      gpAddress: { type: 'string' },
+      gpPhoneNumber: { type: 'string' },
     },
   },
   consents: {

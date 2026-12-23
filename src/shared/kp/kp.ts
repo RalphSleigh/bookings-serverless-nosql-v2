@@ -3,6 +3,7 @@ import { TBooking } from '../schemas/booking'
 import { EventSchema, TEvent, TEventBasicKP, TEventKPUnion, TEventLargeKP } from '../schemas/event'
 import { TPerson, TPersonBasicKPData, TPersonLargeKPData } from '../schemas/person'
 import { BasicKP } from './basic'
+import { FiftyYearsKP } from './fiftyYears'
 import { LargeKP } from './large'
 
 export type KPTypes = TEvent['kp']['kpStructure']
@@ -24,7 +25,7 @@ export const KPBasicOptions = ['omnivore', 'pescatarian', 'vegetarian', 'vegan']
 export type TKPBasicOptions = (typeof KPBasicOptions)[number]
 
 export const KPOptions = EventSchema.shape.kp.options.map((option) => option.shape.kpStructure.value)
-const KPTypes: KPStructure[] = [new BasicKP() as KPStructure, new LargeKP() as KPStructure]
+const KPTypes: KPStructure[] = [new BasicKP() as KPStructure, new LargeKP() as KPStructure, new FiftyYearsKP() as KPStructure]
 
 export const maybeGetKPType = (kpStructure: KPTypes | undefined): KPStructure | undefined => {
   if (!kpStructure) return undefined

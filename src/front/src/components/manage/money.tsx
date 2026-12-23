@@ -33,7 +33,7 @@ export const ManageMoney = () => {
   const bookings = useMemo(() => bookingsQuery.data.bookings, [bookingsQuery.data])
   const fees = useMemo(() => feesQuery.data.fees, [feesQuery.data])
 
-  const usesReferences = feeStructure.typeName === 'vcamp'
+  const usesReferences = feeStructure.typeName === 'vcamp' || feeStructure.typeName === 'fiftyYears'
 
   let totalFees = 0
   let totalsPaid = 0

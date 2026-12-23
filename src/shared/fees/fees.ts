@@ -6,12 +6,13 @@ import { EalingFees } from './ealing'
 import { Ealing2026Fees } from './ealing2026'
 import { Ealing2026OptionsFees } from './ealing2026options'
 import { FeeStructure } from './feeStructure'
+import { FiftyYearsFees } from './fiftyYears'
 import { FreeFees } from './free'
 import { VCampFees } from './vcamp'
 
 export const FeeOptions = EventSchema.shape.fee.options.map((option) => option.shape.feeStructure.value)
 
-const feeTypes = [FreeFees, EalingFees, Ealing2026Fees, VCampFees, Ealing2026OptionsFees]
+const feeTypes = [FreeFees, EalingFees, Ealing2026Fees, VCampFees, Ealing2026OptionsFees, FiftyYearsFees]
 
 export const getFeeTypesForEvent = (attendanceStructure: AttendanceStructureValues | undefined) => {
   if (!attendanceStructure) return []
