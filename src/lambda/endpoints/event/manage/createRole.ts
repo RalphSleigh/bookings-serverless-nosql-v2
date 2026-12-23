@@ -29,7 +29,7 @@ export const createRole = HandlerWrapperLoggedIn<{}, TCreateRoleData>(
       if (!userResult.data || userResult.data.length === 0) throw new Error("Can't find user")
       const targetUser = userResult.data[0] as TUser
 
-      if (event.bigCampMode && !exemptRoles.includes(validatedRole.role)) {
+      if (event.requireWoodcraftMfaForRoles && !exemptRoles.includes(validatedRole.role)) {
         try {
           // Check that the user has 2FA enabled on their Woodcraft GSuite account
 

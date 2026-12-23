@@ -112,6 +112,7 @@ export const EventSchema = z.object({
   emailSubjectTag: z.string().nonempty(),
   replyTo: z.string().nonempty(),
   bigCampMode: z.boolean().default(false),
+  requireWoodcraftMfaForRoles: z.boolean().default(false),
   organisations: z.boolean().default(false),
   applicationsRequired: z.boolean().default(false),
   allParticipantEmails: z.boolean().default(false),
