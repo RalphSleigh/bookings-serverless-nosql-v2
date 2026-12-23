@@ -1,5 +1,5 @@
-import { Divider, Grid, Stack, Table, Text, Textarea, TextInput } from '@mantine/core'
-import { useContext } from 'react'
+import { Checkbox, Divider, Grid, Stack, Table, Text, Textarea, TextInput } from '@mantine/core'
+import { useContext, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 
 import { ReadOnlyContext } from '../../front/src/components/booking-form/readOnlyContext'
@@ -16,6 +16,8 @@ import { ageGroupFromPerson } from '../woodcraft'
 import { fiftyYearsAllergenKeys, fiftyYearsAllergens, type FiftyYearsAllergen } from './fiftyYearsAllergens'
 import { KPBasicOptions, KPPersonCardSection, KPStructure, ManageKPPageList } from './kp'
 
+import classes from './fiftyYears.module.css'
+
 type FiftyYearsEvent = TEvent<TEventFiftyYearsKP>
 
 const allergyText = (allergies: Partial<Record<FiftyYearsAllergen, boolean>> | undefined, other: string | undefined) => {
@@ -28,8 +30,16 @@ export class FiftyYearsKP implements KPStructure<TEventFiftyYearsKP> {
 
   PersonFormSection: React.FC<{ index: number }> = ({ index }) => {
     const readOnly = useContext(ReadOnlyContext)
-    const { register, formState } = useFormContext<TBooking<FiftyYearsEvent>>()
+    const { getValues, register, formState } = useFormContext<TBooking<FiftyYearsEvent>>()
     const e = errorProps(formState.errors)
+    const [showSeriousAllergies, setShowSeriousAllergies] = useState(() => {
+      const allergies = getValues(`people.${index}.kp.seriousAllergies`)
+      return Object.values(allergies ?? {}).some(Boolean) || Boolean(getValues(`people.${index}.kp.seriousAllergiesOther`)?.trim())
+    })
+    const [showAllergies, setShowAllergies] = useState(() => {
+      const allergies = getValues(`people.${index}.kp.allergies`)
+      return Object.values(allergies ?? {}).some(Boolean) || Boolean(getValues(`people.${index}.kp.allergiesOther`)?.trim())
+    })
 
     const TypedBox = CustomCheckbox<TBooking<FiftyYearsEvent>>
 
@@ -41,32 +51,38 @@ export class FiftyYearsKP implements KPStructure<TEventFiftyYearsKP> {
         </Grid.Col>
 
         <Grid.Col span={12}>
-          <Text mt={16} size="sm">
-            <b>Dietary Requirements:</b> Please include any known allergies even if the diet you have selected would exclude them:
+          <Text mt={16}>
+            <b>Dietary Requirements:</b>
           </Text>
         </Grid.Col>
 
         <Grid.Col span={12}>
-          <Text size="sm" fw={500}>Do you have a serious/airborne allergy to:</Text>
-          <Text size="xs" c="dimmed">This impacts kitchen space and food allowed on site.</Text>
-          <Grid mt="xs">
-            {fiftyYearsAllergenKeys.map((key) => (
-              <Grid.Col key={key} span={{ base: 6, xs: 4, sm: 3 }}>
-                <TypedBox name={`people.${index}.kp.seriousAllergies.${key}`} label={fiftyYearsAllergens[key]} disabled={readOnly} />
-              </Grid.Col>
-            ))}
-          </Grid>
-          <TextInput disabled={readOnly} label="Other serious/airborne allergies" {...register(`people.${index}.kp.seriousAllergiesOther`)} {...e(`people.${index}.kp.seriousAllergiesOther`)} mt="sm" />
+          <Checkbox disabled={readOnly} size="md" p={4} checked={showSeriousAllergies} onChange={(event) => setShowSeriousAllergies(event.currentTarget.checked)} className={classes.root} />
+          <Text size="sm" fw={500}>Do you have a serious/airborne allergy that would impact kitchen space and food allowed on site?</Text>
+          {showSeriousAllergies && (
+            <>
+              <Stack gap="xs" mt="xs">
+                {fiftyYearsAllergenKeys.map((key) => (
+                  <TypedBox key={key} name={`people.${index}.kp.seriousAllergies.${key}`} label={fiftyYearsAllergens[key]} disabled={readOnly} />
+                ))}
+              </Stack>
+              <TextInput disabled={readOnly} label="Other serious/airborne allergies" {...register(`people.${index}.kp.seriousAllergiesOther`)} {...e(`people.${index}.kp.seriousAllergiesOther`)} mt="sm" />
+            </>
+          )}
         </Grid.Col>
         <Grid.Col span={12}>
-          <Text size="sm" fw={500}>Do you have an allergy/intolerance to:</Text>
-          <Text size="xs" c="dimmed">This impacts what you can eat personally. Select all that apply, including allergies excluded by your chosen diet.</Text>
-          <Stack gap="xs" mt="xs">
-            {fiftyYearsAllergenKeys.map((key) => (
-              <TypedBox key={key} name={`people.${index}.kp.allergies.${key}`} label={fiftyYearsAllergens[key]} disabled={readOnly} />
-            ))}
-          </Stack>
-          <TextInput disabled={readOnly} label="Other allergies/intolerances" {...register(`people.${index}.kp.allergiesOther`)} {...e(`people.${index}.kp.allergiesOther`)} mt="sm" />
+          <Checkbox disabled={readOnly} size="md" p={4} checked={showAllergies} onChange={(event) => setShowAllergies(event.currentTarget.checked)} className={classes.root} />
+          <Text size="sm" fw={500}>Do you have an allergy/intolerance that impacts what you can eat personally?</Text>
+          {showAllergies && (
+            <>
+              <Stack gap="xs" mt="xs">
+                {fiftyYearsAllergenKeys.map((key) => (
+                  <TypedBox key={key} name={`people.${index}.kp.allergies.${key}`} label={fiftyYearsAllergens[key]} disabled={readOnly} />
+                ))}
+              </Stack>
+              <TextInput disabled={readOnly} label="Other allergies/intolerances" {...register(`people.${index}.kp.allergiesOther`)} {...e(`people.${index}.kp.allergiesOther`)} mt="sm" />
+            </>
+          )}
           <Textarea
             disabled={readOnly}
             label="Preferences (food you especially like or don't like)"
