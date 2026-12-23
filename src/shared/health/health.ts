@@ -1,5 +1,5 @@
 import { TEvent } from '../schemas/event'
-import { getHealthStructureType, HealthStructure, HealthStructureTypes } from './healthStructure'
+import { HealthStructure, HealthStructureTypes } from './healthStructure'
 import { MedicalHealth } from './medical'
 import { MedicalAccessibilityHealth } from './medicalAccessibility'
 import { MedicalFiftyYearsHealth } from './medicalFiftyYears'
@@ -13,4 +13,5 @@ export const HealthOptions = [
 const healthTypes: HealthStructure[] = [new MedicalHealth(), new MedicalAccessibilityHealth(), new MedicalFiftyYearsHealth()]
 
 export const getHealthType = (event: TEvent): HealthStructure =>
-  healthTypes.find((health) => health.typeName === getHealthStructureType(event)) ?? new MedicalHealth()
+  healthTypes.find((health) => health.typeName === event.healthStructure) ?? new MedicalHealth()
+  

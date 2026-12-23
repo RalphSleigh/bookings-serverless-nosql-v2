@@ -21,9 +21,9 @@ const basicSmall = basicAll.extend({
 
 const basicBigIndividual = basicAll.extend({
   district: z.string().optional(),
-  emergencyName: z.string().nonempty(),
-  emergencyTelephone: z.string().nonempty(),
-  emergencyRelationship: z.string().nonempty(),
+  emergencyName: z.string().nonempty().default(''),
+  emergencyTelephone: z.string().nonempty().default(''),
+  emergencyRelationship: z.string().nonempty().default(''),
 })
 
 const basicBigIndividualWithOrg = basicBigIndividual.extend({
@@ -82,17 +82,17 @@ export const BookingSchema = (event: TEvent) =>
     userId: z.uuidv7(),
     eventId: z.uuidv7(),
     cancelled: z.boolean().default(false),
-    basic: (event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall).refine(
-      (basic) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined,
-      { path: ['feeBand'], error: 'Please select a fee band' },
-    ),
+    basic: (event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall),
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,
     other: event.bigCampMode ? otherBig : (event.askWhatsAppQuestion ?  otherSmall : otherSmallWithoutWhatsApp),
     createdAt: z.number().optional(),
     updatedAt: z.number().optional(),
-  })
+  }).refine(
+      ({basic}) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined,
+      { path: ['feeBand'], error: 'Please select a fee band' },
+    )
 
 export const BookingSchemaForClient = (event: TEvent) =>
   BookingSchema(event).extend({

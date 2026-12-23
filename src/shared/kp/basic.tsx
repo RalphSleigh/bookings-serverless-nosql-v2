@@ -36,7 +36,7 @@ export class BasicKP implements KPStructure<TEventBasicKP> {
   }
 
   ManageKPPageList: ManageKPPageList<TEventBasicKP> = ({ event, campers }) => {
-    const interestingCampers = campers.filter((c) => c.kp.details && c.kp.details !== '')
+    const interestingCampers = (campers as TPerson<TEvent<TEventBasicKP>>[]).filter((c) => c.kp.details && c.kp.details !== '')
 
     const ageFn = ageGroupFromPerson(event)
 
