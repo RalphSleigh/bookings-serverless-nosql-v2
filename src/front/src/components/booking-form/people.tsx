@@ -73,7 +73,7 @@ const PersonForm = ({
   index: number
   remove: UseFieldArrayRemove
   defaultCollapsed: boolean
-  peopleSchema: z.ZodSchema<TPerson>
+  peopleSchema: z.ZodType<Omit<TPerson, 'personId'>>
 }) => {
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   if (collapsed) {
@@ -83,7 +83,7 @@ const PersonForm = ({
   }
 }
 
-const CollapsedPersonForm = ({ index, setCollapsed, peopleSchema, event }: { index: number; setCollapsed: (collapsed: boolean) => void; peopleSchema: z.ZodSchema<TPerson>; event: TEvent }) => {
+const CollapsedPersonForm = ({ index, setCollapsed, peopleSchema, event }: { index: number; setCollapsed: (collapsed: boolean) => void; peopleSchema: z.ZodType<Omit<TPerson, 'personId'>>; event: TEvent }) => {
   const person = useWatch<PartialBookingType, `people.${number}`>({ name: `people.${index}` })
 
   const [displayWarning, setDisplayWarning] = useState(false)

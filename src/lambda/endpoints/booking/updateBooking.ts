@@ -39,6 +39,7 @@ export const updateBooking = HandlerWrapper(
     const usedIDs = new Set<string>()
 
     booking.people.forEach((person) => {
+      //@ts-expect-error
       person.personId = undefined
     })
 

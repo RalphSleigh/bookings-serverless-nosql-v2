@@ -6,7 +6,7 @@
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "skipLibCheck": false
+    "skipLibCheck": true
   },
   "include": ["src/**/*", "types/*.ts"]
 }
