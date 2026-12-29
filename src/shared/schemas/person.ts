@@ -101,7 +101,7 @@ const BasicSchema = (event: TEvent) => {
 }
 
 export const PersonSchemaForType = z.object({
-  personId: z.string().optional(),
+  personId: z.string(),
   userId: z.uuidv7(),
   eventId: z.uuidv7(),
   cancelled: z.boolean().default(false),
@@ -139,7 +139,7 @@ const PersonSchemaNoRefinements: (event: TEvent) => typeof PersonSchemaForType =
 }
 
 const dateOfBirthRefine = (event: TEvent) =>
-  z.superRefine<z.infer<typeof PersonSchemaForType>>((person, ctx) => {
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
     const startDate = dayjs(event.startDate)
     const dob = dayjs(person.basic.dob)
     if (dob.isAfter(startDate)) {
@@ -160,7 +160,7 @@ const dateOfBirthRefine = (event: TEvent) =>
   })
 
 const vcampConsentRefine = (event: TEvent) =>
-  z.superRefine<z.infer<typeof PersonSchemaForType>>((person, ctx) => {
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
     if (event.consents.consentsStructure !== 'vcamp') return
     const startDate = dayjs(event.startDate)
     const dob = dayjs(person.basic.dob)
@@ -175,7 +175,7 @@ const vcampConsentRefine = (event: TEvent) =>
   })
 
 const attendanceOptionRefine = (event: TEvent) =>
-  z.superRefine<z.infer<typeof PersonSchemaForType>>((person, ctx) => {
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
     if (event.attendance.attendanceStructure !== 'options') return
     if (!person.attendance || !('option' in person.attendance) || !event.attendance.attendanceOptions.some((option) => 'option' in person.attendance && option.option === person.attendance.option)) {
       ctx.addIssue({
