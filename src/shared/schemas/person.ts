@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import { z } from 'zod/v4'
 
+import { fiftyYearsAllergenKeys, type FiftyYearsAllergen } from '../kp/fiftyYearsAllergens'
 import { KPBasicOptions } from '../kp/kp'
-import { fiftyYearsAllergenKeys, fiftyYearsAllergens, type FiftyYearsAllergen } from '../kp/fiftyYearsAllergens'
 import { TEvent, TEventBasicKP, TEventFiftyYearsKP, TEventFreeChoiceAttendance, TEventLargeKP, TEventOptionsAttendance, TEventWholeAttendance } from './event'
 
 const KPBasic = z.object({ diet: z.enum(KPBasicOptions), details: z.string().optional() })
@@ -33,6 +33,12 @@ const KPFiftyYears = z.object({
   contactMe: z.boolean().default(false),
 })
 
+const KPMap: Record<TEvent['kp']['kpStructure'], z.ZodType> = {
+  basic: KPBasic,
+  large: KPLarge,
+  fiftyYears: KPFiftyYears,
+}
+
 export type TPersonBasicKPData = z.infer<typeof KPBasic>
 export type TPersonLargeKPData = z.infer<typeof KPLarge>
 export type TPersonFiftyYearsKPData = z.infer<typeof KPFiftyYears>
@@ -40,15 +46,21 @@ export type TPersonKPData = TPersonBasicKPData | TPersonLargeKPData | TPersonFif
 
 const AttendanceWhole = z.object({})
 const AttendanceFreeChoice = z.object({ bitMask: z.number().min(1, { message: 'Please select at least one night' }) })
-const AttendanceOptions = z.object({ option: z.string().nonempty() })
+const AttendanceOptions = z.object({ option: z.string().nonempty({ message: 'Please select an attendance option' }) })
+
+const AttendanceMap: Record<TEvent['attendance']['attendanceStructure'], z.ZodType> = {
+  whole: AttendanceWhole,
+  freechoice: AttendanceFreeChoice,
+  options: AttendanceOptions,
+}
 
 export type TPersonWholeAttendance = z.infer<typeof AttendanceWhole>
 export type TPersonFreeChoiceAttendance = z.infer<typeof AttendanceFreeChoice>
 export type TPersonOptionsAttendance = z.infer<typeof AttendanceOptions>
 export type TPersonAttendance = TPersonWholeAttendance | TPersonFreeChoiceAttendance | TPersonOptionsAttendance
 
-const HealthSmall = z.object({ medical: z.string().optional() })
-const HealthLarge = z.object({ medical: z.string().optional(), accessibility: z.string().optional(), contactMe: z.boolean().default(false) })
+const HealthMedical = z.object({ medical: z.string().optional() })
+const HealthmedicalAccessibility = z.object({ medical: z.string().optional(), accessibility: z.string().optional(), contactMe: z.boolean().default(false) })
 const HealthFiftyYears = z.object({
   accessibility: z.string().optional(),
   contactMe: z.boolean().default(false),
@@ -59,99 +71,37 @@ const HealthFiftyYears = z.object({
   gpPhoneNumber: z.string().nonempty(),
 })
 
+const HealthMap: Record<TEvent['healthStructure'], z.ZodType> = {
+  medical: HealthMedical,
+  medicalAccessibility: HealthmedicalAccessibility,
+  medicalFiftyYears: HealthFiftyYears,
+}
+
 const ConsentNone = z.undefined()
 const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']) })
 const ConsentVCamp = ConsentPhoto.extend({ rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
 
-const PersonSchemaNoRefinements = (event: TEvent) => {
-  let basic = event.allParticipantEmails
-    ? z.object({
-        name: z.string().nonempty(),
-        dob: z.iso.datetime({ error: 'Please enter a valid date of birth' }).or(z.iso.date({ error: 'Please enter a valid date of birth' })),
-        email: z.email(),
-      })
-    : z.object({
-        name: z.string().nonempty(),
-        dob: z.iso.datetime({ error: 'Please enter a valid date of birth' }).or(z.iso.date({ error: 'Please enter a valid date of birth' })),
-      })
-
-  if (event.fee.feeStructure === 'vcamp') basic = basic.extend({ role: z.enum(['participant', 'volunteer']) })
-
-  return z
-    .object({
-      personId: z.string(),
-      userId: z.uuidv7(),
-      eventId: z.uuidv7(),
-      cancelled: z.boolean().default(false),
-      basic: basic,
-      attendance: event.attendance.attendanceStructure === 'whole' ? AttendanceWhole : event.attendance.attendanceStructure === 'freechoice' ? AttendanceFreeChoice : AttendanceOptions,
-      kp: event.kp.kpStructure === 'basic' ? KPBasic : event.kp.kpStructure === 'large' ? KPLarge : KPFiftyYears,
-      health: event.healthStructure === 'medicalAccessibility' ? HealthLarge : event.healthStructure === 'medicalFiftyYears' ? HealthFiftyYears : HealthSmall,
-      consents: event.consents.consentsStructure === 'none' ? ConsentNone : event.consents.consentsStructure === 'photo' ? ConsentPhoto : ConsentVCamp,
-      firstAid: z.boolean().optional(),
-      createdAt: z.number().optional(),
-      updatedAt: z.number().optional(),
-    })
+const ConsentMap: Record<TEvent['consents']['consentsStructure'], z.ZodType> = {
+  none: ConsentNone,
+  photo: ConsentPhoto,
+  vcamp: ConsentVCamp,
 }
 
-export const PersonSchema = (event: TEvent) => {
-  const startDate = dayjs(event.startDate)
-  return PersonSchemaNoRefinements(event).refine(
-      (data) => {
-        const dob = dayjs(data.basic.dob)
-        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!data.consents || !('rse' in data.consents) || !data.consents.rse))
-      },
-      {
-        path: ['consents', 'rse'],
-        error: `RSE Consent is required for those aged 12 - 17`,
-      },
-    ).refine(
-      (data) => {
-        return event.attendance.attendanceStructure !== 'options' || event.attendance.attendanceOptions.some((option) => option.option === data.attendance.option)
-      },
-      {
-        path: ['attendance', 'option'],
-        error: 'Please select a valid attendance option',
-      },
-    )
-}
+const BasicSchema = (event: TEvent) => {
+  let basicSchema = z.object({
+    name: z.string().nonempty(),
+    dob: z.iso.datetime({ error: 'Please enter a valid date of birth' }).or(z.iso.date({ error: 'Please enter a valid date of birth' })),
+  })
 
-export const PersonSchemaForClient = (event: TEvent) => {
-  const startDate = dayjs(event.startDate)
-  return PersonSchemaNoRefinements(event)
-    .omit({ personId: true })
-    .refine(
-      (data) => {
-        const dob = dayjs(data.basic.dob)
-        return !(event.consents.consentsStructure === 'vcamp' && dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!data.consents || !('rse' in data.consents) || !data.consents.rse))
-      },
-      {
-        path: ['consents', 'rse'],
-        error: `RSE Consent is required for those aged 12 - 17`,
-      },
-    )
-    .refine(
-      (data) => {
-        const dob = dayjs(data.basic.dob)
-        return dob.isAfter(startDate.subtract(120, 'years')) && dob.isBefore(startDate)
-      },
-      {
-        path: ['basic', 'dob'],
-        error: 'Please enter a valid date of birth',
-      },
-    ).refine(
-      (data) => {
-        return event.attendance.attendanceStructure !== 'options' || event.attendance.attendanceOptions.some((option) => option.option === data.attendance.option)
-      },
-      {
-        path: ['attendance', 'option'],
-        error: 'Please select a valid attendance option',
-      },
-    )
+  if (event.allParticipantEmails) basicSchema = basicSchema.extend({ email: z.email() })
+
+  if (event.fee.feeStructure === 'vcamp') basicSchema = basicSchema.extend({ role: z.enum(['participant', 'volunteer']) })
+
+  return basicSchema
 }
 
 export const PersonSchemaForType = z.object({
-  personId: z.string().optional(),
+  personId: z.string(),
   userId: z.uuidv7(),
   eventId: z.uuidv7(),
   cancelled: z.boolean().default(false),
@@ -163,14 +113,102 @@ export const PersonSchemaForType = z.object({
   }),
   attendance: AttendanceWhole.or(AttendanceFreeChoice).or(AttendanceOptions),
   kp: KPFiftyYears.or(KPBasic).or(KPLarge),
-  health: HealthSmall.or(HealthLarge).or(HealthFiftyYears),
+  health: HealthMedical.or(HealthmedicalAccessibility).or(HealthFiftyYears),
   consents: ConsentNone.or(ConsentVCamp).or(ConsentPhoto),
   firstAid: z.boolean().optional(),
   createdAt: z.number().optional(),
   updatedAt: z.number().optional(),
 })
 
-type MapEventKPToPersonKP<Event extends TEvent> = Event['kp'] extends TEventBasicKP ? TPersonBasicKPData : Event['kp'] extends TEventLargeKP ? TPersonLargeKPData : Event['kp'] extends TEventFiftyYearsKP ? TPersonFiftyYearsKPData : TPersonKPData
+const PersonSchemaNoRefinements: (event: TEvent) => typeof PersonSchemaForType = (event: TEvent) => {
+  //@ts-expect-error
+  return z.object({
+    personId: z.string(),
+    userId: z.uuidv7(),
+    eventId: z.uuidv7(),
+    cancelled: z.boolean().default(false),
+    basic: BasicSchema(event),
+    attendance: AttendanceMap[event.attendance.attendanceStructure],
+    kp: KPMap[event.kp.kpStructure],
+    health: HealthMap[event.healthStructure],
+    consents: ConsentMap[event.consents.consentsStructure],
+    firstAid: z.boolean().optional(),
+    createdAt: z.number().optional(),
+    updatedAt: z.number().optional(),
+  }) as typeof PersonSchemaForType
+}
+
+const dateOfBirthRefine = (event: TEvent) =>
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
+    const startDate = dayjs(event.startDate)
+    const dob = dayjs(person.basic.dob)
+    if (dob.isAfter(startDate)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Date of birth cannot be in the future',
+        path: ['basic', 'dob'],
+      })
+    }
+
+    if (dob.isBefore(startDate.subtract(120, 'years'))) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Date of birth cannot be more than 120 years ago',
+        path: ['basic', 'dob'],
+      })
+    }
+  })
+
+const vcampConsentRefine = (event: TEvent) =>
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
+    if (event.consents.consentsStructure !== 'vcamp') return
+    const startDate = dayjs(event.startDate)
+    const dob = dayjs(person.basic.dob)
+    const consent = (person.consents as z.infer<typeof ConsentVCamp>).rse
+    if (dob.add(12, 'years').isBefore(startDate) && dob.add(18, 'years').isAfter(startDate) && (!person.consents || !('rse' in person.consents) || !person.consents.rse)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `RSE Consent is required for those aged 12 - 17`,
+        path: ['consents', 'rse'],
+      })
+    }
+  })
+
+const attendanceOptionRefine = (event: TEvent) =>
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
+    if (event.attendance.attendanceStructure !== 'options') return
+    if (!person.attendance || !('option' in person.attendance) || !event.attendance.attendanceOptions.some((option) => 'option' in person.attendance && option.option === person.attendance.option)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Please select a valid attendance option',
+        path: ['attendance', 'option'],
+      })
+    }
+  })
+
+export const PersonSchema = (event: TEvent) => {
+  let schema = PersonSchemaNoRefinements(event)
+  schema = schema.check(dateOfBirthRefine(event))
+  schema = schema.check(vcampConsentRefine(event))
+  schema = schema.check(attendanceOptionRefine(event))
+  return schema
+}
+
+export const PersonSchemaForClient = (event: TEvent) => {
+  let schema = PersonSchemaNoRefinements(event).omit({ personId: true })
+  schema = schema.check(dateOfBirthRefine(event))
+  schema = schema.check(vcampConsentRefine(event))
+  schema = schema.check(attendanceOptionRefine(event))
+  return schema
+}
+
+type MapEventKPToPersonKP<Event extends TEvent> = Event['kp'] extends TEventBasicKP
+  ? TPersonBasicKPData
+  : Event['kp'] extends TEventLargeKP
+    ? TPersonLargeKPData
+    : Event['kp'] extends TEventFiftyYearsKP
+      ? TPersonFiftyYearsKPData
+      : TPersonKPData
 
 type MapEventAttendanceToPersonAttendance<Event extends TEvent> = Event['attendance'] extends TEventWholeAttendance
   ? TPersonWholeAttendance
