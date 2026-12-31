@@ -91,7 +91,7 @@ class BookingType extends BookingField {
 
 class District extends BookingField {
   name = 'District'
-  enabled: (event: TEvent) => boolean = (event) => event.bigCampMode
+  enabled: (event: TEvent) => boolean = (event) => event.showDistrictInput
   accessor = (b: TBookingResponse) => ('district' in b.basic ? b.basic.district || '' : '')
 }
 

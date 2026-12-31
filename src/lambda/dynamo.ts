@@ -371,6 +371,11 @@ export const DBEvent = new Entity(
         type: 'boolean',
         required: true,
       },
+      showDistrictInput: {
+        type: 'boolean',
+        required: true,
+        default: false,
+      },
       requireWoodcraftMfaForRoles: {
         type: 'boolean',
         required: true,

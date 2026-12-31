@@ -93,6 +93,7 @@ export function EventForm({ inputData, mode, mutation }: { inputData: DefaultVal
             <TextInput label="Email Subject Tag" {...register('emailSubjectTag')} mt={16} />
             <TextInput label="Reply-to" {...register('replyTo')} mt={16} />
             <CustomSwitch label="Big Camp Mode" name="bigCampMode" control={control} mt={16} />
+            <CustomSwitch label="Show District input" description="Show the District field on booking form" name="showDistrictInput" control={control} defaultValue={false} mt={16} />
             <CustomSwitch
               label="Require a Woodcraft account with MFA for management roles"
               description="Applies to all event roles except amend; accounts must also be in an allowed organisational unit."
