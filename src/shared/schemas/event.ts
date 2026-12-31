@@ -121,6 +121,7 @@ export const EventSchema = z.object({
   customQuestions: z.array(customQuestion),
   emailTemplates: z.enum(['default', 'vcamp']).default('default'),
   dobInput: z.enum(['date', 'dropdown']).default('date'),
+  u16Policy: z.enum(['allow', 'withO18']).default('allow'),
   askWhatsAppQuestion: z.boolean().default(false),
 })
 

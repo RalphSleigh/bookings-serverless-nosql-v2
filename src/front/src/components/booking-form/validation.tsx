@@ -35,6 +35,7 @@ const mapValidationError = (data: PartialBookingType | undefined) => (issue: z.c
       if (issue.path[2] === 'consents' && issue.path[3] === 'photo') return `Please answer the photo consent question for ${name}`
       if (issue.path[2] === 'consents' && issue.path[3] === 'activities') return `Please answer the adventurous activities consent question for ${name}`
       if (issue.path[2] === 'consents' && issue.path[3] === 'rse') return `Please answer the RSE consent question for ${name}`
+      if (issue.path[2] === 'consents' && issue.path[3] === 'firstAid') return `Please answer the first aid consent question for ${name} (you can't say no)`
       if (issue.path[2] === 'health' && issue.path[3] === 'gpSurgeryName') return `Please enter a GP Surgery Name for ${name}`
       if (issue.path[2] === 'health' && issue.path[3] === 'gpAddress') return `Please enter a GP Surgery Address for ${name}`
       if (issue.path[2] === 'health' && issue.path[3] === 'gpPhoneNumber') return `Please enter a GP Surgery Phone for ${name}`
