@@ -10,6 +10,7 @@ const basicAll = z.object({
   name: z.string().nonempty(),
   email: z.email(),
   telephone: z.string().nonempty(),
+  district: z.string().optional(),
   feeBand: z.enum(['0', '1', '2', '3']).optional(),
 })
 
@@ -20,7 +21,6 @@ const basicSmall = basicAll.extend({
 })
 
 const basicBigIndividual = basicAll.extend({
-  district: z.string().optional(),
   emergencyName: z.string().nonempty().default(''),
   emergencyTelephone: z.string().nonempty().default(''),
   emergencyRelationship: z.string().nonempty().default(''),
@@ -30,9 +30,8 @@ const basicBigIndividualWithOrg = basicBigIndividual.extend({
   organisation: z.string().nonempty(),
 })
 
-const basicBigGroup = basicAll.extend({
-  district: z.string().nonempty(),
-})
+const basicBigGroup = basicAll
+const basicBigGroupDistrictRequired = basicBigGroup.extend({ district: z.string().nonempty() })
 
 const basicBigGroupWithOrg = basicBigGroup.extend({
   organisation: z.string().nonempty(),
@@ -42,6 +41,8 @@ const basicBigNoOrg = z.discriminatedUnion('type', [basicBigIndividual.extend({ 
 const basicBigWithOrg = z.discriminatedUnion('type', [basicBigIndividualWithOrg.extend({ type: z.literal('individual') }), basicBigGroupWithOrg.extend({ type: z.literal('group') })])
 
 const basicBigForType = basicBigWithOrg.or(basicBigNoOrg)
+const basicBigNoOrgDistrictRequired = z.discriminatedUnion('type', [basicBigIndividual.extend({ type: z.literal('individual') }), basicBigGroupDistrictRequired.extend({ type: z.literal('group') })])
+const basicBigWithOrgDistrictRequired = z.discriminatedUnion('type', [basicBigIndividualWithOrg.extend({ type: z.literal('individual') }), basicBigGroupDistrictRequired.extend({ type: z.literal('group'), organisation: z.string().nonempty() })])
 // Extra Contacts
 
 const extraContact = z.object({
@@ -82,7 +83,7 @@ const BaseBookingSchema = (event: TEvent) =>
     userId: z.uuidv7(),
     eventId: z.uuidv7(),
     cancelled: z.boolean().default(false),
-    basic: event.bigCampMode ? (event.organisations ? basicBigWithOrg : basicBigNoOrg) : basicSmall,
+    basic: event.bigCampMode ? (event.organisations ? (event.showDistrictInput ? basicBigWithOrgDistrictRequired : basicBigWithOrg) : event.showDistrictInput ? basicBigNoOrgDistrictRequired : basicBigNoOrg) : basicSmall,
     extraContacts: z.array(extraContact).optional(),
     people: z.array(PersonSchema(event)).min(1),
     camping: event.bigCampMode ? campingBig : campingSmall,

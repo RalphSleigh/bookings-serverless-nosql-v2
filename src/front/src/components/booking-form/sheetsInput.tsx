@@ -59,7 +59,7 @@ const SheetBoxNoSheets: React.FC<{ event: TEvent }> = ({ event }) => {
             loading={createSheet.isPending}
             gradient={{ from: 'cyan', to: 'green', deg: 110 }}
             variant="gradient"
-            onClick={() => createSheet.mutate({ userId, name: basic.name, email: basic.email, district: basic.district })}
+            onClick={() => basic.district && createSheet.mutate({ userId, name: basic.name, email: basic.email, district: basic.district })}
           >
             Create Sheet
           </Button>

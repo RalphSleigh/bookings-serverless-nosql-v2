@@ -33,6 +33,7 @@ type BasicBookingFieldsProps = {
 
 export const BasicFieldsSmall: React.FC<BasicBookingFieldsProps> = ({ event }) => {
   const { register, formState } = useFormContext<z.infer<typeof BookingSchemaForTypeBasicSmall>>()
+  const readOnly = useContext(ReadOnlyContext)
 
   //({ data, update, readOnly }: { data: PartialDeep<JsonBookingType>["basic"], update: any, readOnly: boolean }) {
 
@@ -47,6 +48,7 @@ export const BasicFieldsSmall: React.FC<BasicBookingFieldsProps> = ({ event }) =
       <Title id="step-basic" size="h4" order={2}>
         {`Your details`}
       </Title>
+      {event.showDistrictInput && <TextInput autoComplete="district" id="district" data-form-type="other" label="District" {...register('basic.district')} {...e('basic.district')} disabled={readOnly} />}
       <TextInput autoComplete="name" id="name" data-form-type="name" required label="Your Name" {...register('basic.name')} {...e('basic.name')} />
       <TextInput autoComplete="email" id="email" data-form-type="email" required type="email" label="Your email" {...register('basic.email')} {...e('basic.email')} />
       <PrivateRelayWarning />
@@ -120,16 +122,18 @@ export const BasicFieldsBig: React.FC<BasicBookingFieldsProps> = ({ event }) => 
         </Grid>
       </RadioGroup>
       {event.organisations && <CustomSelect name="basic.organisation" label="Organisation" control={control} data={organisations.map((o) => o[0])} required mt={16} {...e('basic.organisation')} />}
-      <TextInput
-        autoComplete="district"
-        id="district"
-        data-form-type="other"
-        required={bookingType === 'group'}
-        label="District"
-        {...register('basic.district')}
-        {...e('basic.district')}
-        disabled={readOnly}
-      />
+      {event.showDistrictInput && (
+        <TextInput
+          autoComplete="district"
+          id="district"
+          data-form-type="other"
+          required={bookingType === 'group'}
+          label="District"
+          {...register('basic.district')}
+          {...e('basic.district')}
+          disabled={readOnly}
+        />
+      )}
       <Title id="step-basic" size="h4" order={2} mt={16}>{`Your details`}</Title>
       <TextInput autoComplete="name" id="name" data-form-type="name" required label="Your Name" {...register('basic.name')} {...e('basic.name')} disabled={readOnly} />
       <TextInput autoComplete="email" id="email" data-form-type="email" required type="email" label="Your email" {...register('basic.email')} {...e('basic.email')} disabled={readOnly} />
