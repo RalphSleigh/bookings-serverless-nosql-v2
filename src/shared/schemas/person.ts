@@ -78,8 +78,9 @@ const HealthMap: Record<TEvent['healthStructure'], z.ZodType> = {
 }
 
 const ConsentNone = z.undefined()
-const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']) })
-const ConsentVCamp = ConsentPhoto.extend({ rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
+const ConsentPhoto = z.object({ photo: z.enum(['Yes', 'No']), firstAid: z.enum(['Yes', 'No']) })
+
+const ConsentVCamp = z.object({ photo: z.enum(['Yes', 'No']), rse: z.enum(['Yes', 'No']).optional(), activities: z.enum(['Yes', 'No']) })
 
 const ConsentMap: Record<TEvent['consents']['consentsStructure'], z.ZodType> = {
   none: ConsentNone,
@@ -119,6 +120,8 @@ export const PersonSchemaForType = z.object({
   createdAt: z.number().optional(),
   updatedAt: z.number().optional(),
 })
+
+export const PersonSchemaForTypeClient = PersonSchemaForType.omit({ personId: true })
 
 const PersonSchemaNoRefinements: (event: TEvent) => typeof PersonSchemaForType = (event: TEvent) => {
   //@ts-expect-error
@@ -186,11 +189,24 @@ const attendanceOptionRefine = (event: TEvent) =>
     }
   })
 
+const firstAidConsentRefine = (event: TEvent) =>
+  z.superRefine<Omit<z.infer<typeof PersonSchemaForType>, 'personId'>>((person, ctx) => {
+    if (event.consents.consentsStructure !== 'photo') return
+    if (!person.consents || !('firstAid' in person.consents) || person.consents.firstAid !== 'Yes') {
+      ctx.addIssue({
+        code: 'custom',
+        message: `First Aid Consent is required`,
+        path: ['consents', 'firstAid'],
+      })
+    }
+  })
+
 export const PersonSchema = (event: TEvent) => {
   let schema = PersonSchemaNoRefinements(event)
   schema = schema.check(dateOfBirthRefine(event))
   schema = schema.check(vcampConsentRefine(event))
   schema = schema.check(attendanceOptionRefine(event))
+  schema = schema.check(firstAidConsentRefine(event))
   return schema
 }
 
@@ -199,6 +215,7 @@ export const PersonSchemaForClient = (event: TEvent) => {
   schema = schema.check(dateOfBirthRefine(event))
   schema = schema.check(vcampConsentRefine(event))
   schema = schema.check(attendanceOptionRefine(event))
+  schema = schema.check(firstAidConsentRefine(event))
   return schema
 }
 

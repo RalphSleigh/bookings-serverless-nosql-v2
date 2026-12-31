@@ -429,6 +429,11 @@ export const DBEvent = new Entity(
         required: true,
         default: 'date',
       },
+      u16Policy: {
+        type: ['allow', 'withO18'] as const,
+        required: true,
+        default: 'allow',
+      }
     },
     indexes: {
       natural: {
@@ -733,6 +738,7 @@ const PersonAttributes = {
       photo: { type: ['Yes', 'No'] as const },
       rse: { type: ['Yes', 'No'] as const },
       activities: { type: ['Yes', 'No'] as const },
+      firstAid: { type: ['Yes', 'No'] as const }
     },
   },
   firstAid: { type: 'boolean', default: false },

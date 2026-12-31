@@ -64,6 +64,11 @@ export function EventForm({ inputData, mode, mutation }: { inputData: DefaultVal
     { value: 'dropdown', label: 'Dropdown' },
   ]
 
+  const u16Policies = [
+    { value: 'allow', label: 'Allow' },
+    { value: 'withO18', label: 'With O18' },
+  ]
+
   const { isValid, errors } = formState
   return (
     <FormProvider {...formMethods}>
@@ -102,6 +107,7 @@ export function EventForm({ inputData, mode, mutation }: { inputData: DefaultVal
               mt={16}
             />
             <CustomSelect label="Medical & Accessibility Fields" name="healthStructure" control={control} data={HealthOptions} mt={16} />
+            <CustomSelect label="U16 Policy" name="u16Policy" control={control} data={u16Policies} mt={16} />
             <CustomSwitch label="Ask WhatsApp question" name="askWhatsAppQuestion" control={control} mt={16} />
             <CustomSwitch label="Organisations" name="organisations" control={control} mt={16} />
             <CustomSwitch label="Applications required?" name="applicationsRequired" control={control} mt={16} />

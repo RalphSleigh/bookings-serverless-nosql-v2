@@ -1,8 +1,9 @@
+import dayjs from 'dayjs'
 import { PartialDeep } from 'type-fest'
 import { z, ZodType } from 'zod/v4'
 
 import { TEvent } from './event'
-import { PersonSchema, PersonSchemaForClient, PersonSchemaForType, TPerson, TPersonKPData } from './person'
+import { PersonSchema, PersonSchemaForClient, PersonSchemaForType, PersonSchemaForTypeClient, TPerson, TPersonKPData } from './person'
 
 //Basic Information/Contact Details
 
@@ -42,7 +43,10 @@ const basicBigWithOrg = z.discriminatedUnion('type', [basicBigIndividualWithOrg.
 
 const basicBigForType = basicBigWithOrg.or(basicBigNoOrg)
 const basicBigNoOrgDistrictRequired = z.discriminatedUnion('type', [basicBigIndividual.extend({ type: z.literal('individual') }), basicBigGroupDistrictRequired.extend({ type: z.literal('group') })])
-const basicBigWithOrgDistrictRequired = z.discriminatedUnion('type', [basicBigIndividualWithOrg.extend({ type: z.literal('individual') }), basicBigGroupDistrictRequired.extend({ type: z.literal('group'), organisation: z.string().nonempty() })])
+const basicBigWithOrgDistrictRequired = z.discriminatedUnion('type', [
+  basicBigIndividualWithOrg.extend({ type: z.literal('individual') }),
+  basicBigGroupDistrictRequired.extend({ type: z.literal('group'), organisation: z.string().nonempty() }),
+])
 // Extra Contacts
 
 const extraContact = z.object({
@@ -76,32 +80,6 @@ const otherSmallWithoutWhatsApp = z.object({
   anythingElse: z.string().optional(),
 })
 
-// Main Booking Schema, which is used for validation, depends on the event
-
-const BaseBookingSchema = (event: TEvent) =>
-  z.object({
-    userId: z.uuidv7(),
-    eventId: z.uuidv7(),
-    cancelled: z.boolean().default(false),
-    basic: event.bigCampMode ? (event.organisations ? (event.showDistrictInput ? basicBigWithOrgDistrictRequired : basicBigWithOrg) : event.showDistrictInput ? basicBigNoOrgDistrictRequired : basicBigNoOrg) : basicSmall,
-    extraContacts: z.array(extraContact).optional(),
-    people: z.array(PersonSchema(event)).min(1),
-    camping: event.bigCampMode ? campingBig : campingSmall,
-    other: event.bigCampMode ? otherBig : event.askWhatsAppQuestion ? otherSmall : otherSmallWithoutWhatsApp,
-    createdAt: z.number().optional(),
-    updatedAt: z.number().optional(),
-  })
-
-export const BookingSchema = (event: TEvent) =>
-  BaseBookingSchema(event).refine(({ basic }) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined, { path: ['feeBand'], error: 'Please select a fee band' })
-
-export const BookingSchemaForClient = (event: TEvent) =>
-  BaseBookingSchema(event)
-    .extend({
-      people: z.array(PersonSchemaForClient(event)).min(1),
-    })
-    .refine(({ basic }) => event.fee.feeStructure !== 'fiftyYears' || basic.feeBand !== undefined, { path: ['feeBand'], error: 'Please select a fee band' })
-
 //Schemas used for types, these don't depend on the event, but are used for type checking:
 
 export const BookingSchemaForType = z.object({
@@ -110,7 +88,7 @@ export const BookingSchemaForType = z.object({
   cancelled: z.boolean().default(false),
   basic: basicSmall.or(basicBigForType),
   extraContacts: z.array(extraContact).optional(),
-  people: z.array(PersonSchemaForType).min(1),
+  people: z.array(PersonSchemaForTypeClient).min(1),
   camping: campingBig.or(campingSmall),
   other: otherBig.or(otherSmall).or(otherSmallWithoutWhatsApp),
   createdAt: z.number().optional(),
@@ -138,3 +116,75 @@ export type TBookingSchemaForTypeBasicBigGroup = z.infer<typeof BookingSchemaFor
 export type TBooking<Event extends TEvent = TEvent> = z.infer<typeof BookingSchemaForType> & { people: TPerson<Event>[] }
 
 export type PartialBookingType = PartialDeep<TBookingForType, { recurseIntoArrays: true }>
+
+// Main Booking Schema, which is used for validation, depends on the event
+
+const under16PolicyRefine = (event: TEvent) =>
+  z.superRefine<z.infer<typeof BookingSchemaForType>>((booking, ctx) => {
+    if (event.u16Policy == 'allow') return
+    const startdate = dayjs(event.startDate)
+
+    const hasOver18 = booking.people.some((person) => dayjs(person.basic.dob).add(18, 'year').isBefore(startdate))
+    const hasUnder16 = booking.people.some((person) => dayjs(person.basic.dob).add(16, 'year').isAfter(startdate))
+
+    if (hasUnder16 && !hasOver18) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Booking contains under 16s without any over 18s`,
+        path: ['people'],
+      })
+    }
+  })
+
+const feeBandRefine = (event: TEvent) =>
+  z.superRefine<z.infer<typeof BookingSchemaForType>>((booking, ctx) => {
+    if (event.fee.feeStructure === 'fiftyYears' && booking.basic.feeBand === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Please select a fee band',
+        path: ['feeBand'],
+      })
+    }
+  })
+
+const BaseBookingSchema = (event: TEvent) =>
+  //@ts-expect-error TypeScript cannot infer the correct type for the dynamic schema based on event properties
+  z.object({
+    userId: z.uuidv7(),
+    eventId: z.uuidv7(),
+    cancelled: z.boolean().default(false),
+    basic: event.bigCampMode
+      ? event.organisations
+        ? event.showDistrictInput
+          ? basicBigWithOrgDistrictRequired
+          : basicBigWithOrg
+        : event.showDistrictInput
+          ? basicBigNoOrgDistrictRequired
+          : basicBigNoOrg
+      : basicSmall,
+    extraContacts: z.array(extraContact).optional(),
+    camping: event.bigCampMode ? campingBig : campingSmall,
+    other: event.bigCampMode ? otherBig : event.askWhatsAppQuestion ? otherSmall : otherSmallWithoutWhatsApp,
+    createdAt: z.number().optional(),
+    updatedAt: z.number().optional(),
+  }) as typeof BookingSchemaForType
+
+export const BookingSchema = (event: TEvent) => {
+  let schema = BaseBookingSchema(event)
+  schema = schema.extend({
+    people: z.array(PersonSchema(event)).min(1),
+  })
+  schema = schema.check(under16PolicyRefine(event))
+  schema = schema.check(feeBandRefine(event))
+  return schema
+}
+
+export const BookingSchemaForClient = (event: TEvent) => {
+  let schema = BaseBookingSchema(event)
+  schema = schema.extend({
+    people: z.array(PersonSchemaForClient(event)).min(1),
+  })
+  schema = schema.check(under16PolicyRefine(event))
+  schema = schema.check(feeBandRefine(event))
+  return schema
+}

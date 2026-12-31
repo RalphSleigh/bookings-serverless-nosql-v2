@@ -10,7 +10,7 @@ import { ConsentPersonFormSection, ConsentStructure } from './consents'
 export const PhotoConsentQuestion: ConsentPersonFormSection = ({ index }) => {
   const readOnly = useContext(ReadOnlyContext)
 
-  return (
+  return (<>
     <CustomRadioGroup<TBooking<TEvent<any, TEventPhotoConsents>>>
       mt={16}
       name={`people.${index}.consents.photo`}
@@ -22,7 +22,18 @@ export const PhotoConsentQuestion: ConsentPersonFormSection = ({ index }) => {
         <Radio disabled={readOnly} value={'No'} label="No" />
       </Group>
     </CustomRadioGroup>
-  )
+      <CustomRadioGroup<TBooking<TEvent<any, TEventPhotoConsents>>>
+      mt={16}
+      name={`people.${index}.consents.firstAid`}
+      required
+    >
+      <Group mt={8}>
+        <Input.Label required><b>First Aid Consent:</b> I give consent for first aid to be administered to this individual if necessary during the event. (PLACEHOLDER FOR ADDITIONAL INFORMATION)</Input.Label>
+        <Radio disabled={readOnly} value={'Yes'} label="Yes" />
+        <Radio disabled={readOnly} value={'No'} label="No" />
+      </Group>
+    </CustomRadioGroup>
+  </>)
 }
 
 export class PhotoConsents implements ConsentStructure<TEventPhotoConsents> {
