@@ -48,11 +48,13 @@ export const BasicFieldsSmall: React.FC<BasicBookingFieldsProps> = ({ event }) =
       <Title id="step-basic" size="h4" order={2}>
         {`Your details`}
       </Title>
-      {event.showDistrictInput && <TextInput autoComplete="district" id="district" data-form-type="other" label="District" {...register('basic.district')} {...e('basic.district')} disabled={readOnly} />}
       <TextInput autoComplete="name" id="name" data-form-type="name" required label="Your Name" {...register('basic.name')} {...e('basic.name')} />
       <TextInput autoComplete="email" id="email" data-form-type="email" required type="email" label="Your email" {...register('basic.email')} {...e('basic.email')} />
       <PrivateRelayWarning />
       <TextInput autoComplete="tel" id="telephone" data-form-type="phone" required type="tel" label="Phone Number" {...register('basic.telephone')} {...e('basic.telephone')} />
+      {event.showDistrictInput && (
+        <TextInput autoComplete="district" id="district" data-form-type="other" label="Group/District" {...register('basic.district')} {...e('basic.district')} disabled={readOnly} />
+      )}
     </>
   )
 }
