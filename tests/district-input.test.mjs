@@ -38,7 +38,7 @@ const event = {
 	replyTo: 'camp@example.com', bigCampMode: false, organisations: false, applicationsRequired: false,
 	allParticipantEmails: false, howDidYouHear: false, customQuestions: [],
 }
-const person = { personId: 'p1', eventId, userId, basic: { name: 'Person', dob: '2000-01-01' }, attendance: {}, kp: { diet: 'vegan' }, health: {} }
+const person = { personId: 'p1', eventId, userId, basic: { name: 'Person', dob: '2000-01-01' }, attendance: {}, kp: { diet: 'vegan' }, health: {}, consents: undefined }
 const basic = { name: 'Booker', email: 'booker@example.com', telephone: '123', emergencyName: 'Contact', emergencyTelephone: '123', emergencyRelationship: 'Friend' }
 
 test('new and existing events default to false, while explicit settings persist', () => {
